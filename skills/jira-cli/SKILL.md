@@ -12,7 +12,7 @@ This skill provides `opencode` with the ability to interact with Jira Cloud via 
 Before executing any command, check whether a `<system-reminder>` block containing `Plan mode ACTIVE` is present in your current context. If it is, you are in **read-only mode** and MUST NOT execute any command that creates, updates, transitions, or deletes data.
 
 **Forbidden in read-only mode:**
-- `jira-cli create issue` / `jira-cli create comment`
+- `jira-cli create issue` / `jira-cli create comment` / `jira-cli create attachment`
 - `jira-cli update issue` (including status transitions via `-t`)
 - `jira-cli bulk-update` / `jira-cli rename-label` / `jira-cli delete-label`
 - `jira-cli [create|update|start|close] sprint`
@@ -119,6 +119,14 @@ To add a comment to an issue:
 ```bash
 jira-cli create comment -i <issue-id> -m "<comment body>"
 ```
+
+To attach files to an issue (one request; `-f` is repeatable or comma-separated):
+```bash
+jira-cli create attachment -i <issue-id> -f <file> [-f <file> ...]
+# JSON output of the created attachments
+jira-cli create attachment -i <issue-id> -f <file> --format json
+```
+*Output:* one line per attachment with its ID, filename and size. To remove one, call REST `DELETE /rest/api/3/attachment/<id>` (expect HTTP 204).
 
 #### Using the `expand` component in descriptions and comments
 
