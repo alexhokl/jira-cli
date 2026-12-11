@@ -16,6 +16,7 @@ import (
 	"text/tabwriter"
 	"unicode/utf8"
 
+	"github.com/alexhokl/helper/cli"
 	"github.com/alexhokl/jira-cli/swagger"
 	"github.com/alexhokl/jira-cli/swagger_software"
 	"github.com/spf13/viper"
@@ -129,9 +130,8 @@ func newSoftwareClient() *swagger_software.APIClient {
 }
 
 func getMessageFromEditor() (string, error) {
-	editor := os.Getenv("EDITOR")
-	if editor == "" {
-		return "", fmt.Errorf("EDITOR environment variable is not set")
+	if _, err := cli.ResolveEditor(os.Getenv(cli.EditorEnvironmentVariable)); err != nil {
+		return "", err
 	}
 
 	tmpFile, err := os.CreateTemp("", "jira-comment-*.txt")
@@ -142,12 +142,7 @@ func getMessageFromEditor() (string, error) {
 	tmpFile.Close()
 	defer os.Remove(tmpFileName)
 
-	cmd := exec.Command(editor, tmpFileName)
-	cmd.Stdin = os.Stdin
-	cmd.Stdout = os.Stdout
-	cmd.Stderr = os.Stderr
-
-	if err := cmd.Run(); err != nil {
+	if err := cli.EditFile(tmpFileName); err != nil {
 		return "", fmt.Errorf("failed to run editor: %w", err)
 	}
 

@@ -3,9 +3,9 @@ package cmd
 import (
 	"fmt"
 	"os"
-	"os/exec"
 	"strings"
 
+	"github.com/alexhokl/helper/cli"
 	"github.com/spf13/cobra"
 )
 
@@ -86,9 +86,8 @@ func runUpdateComment(_ *cobra.Command, _ []string) error {
 // getMessageFromEditorWithContent opens the user's editor with pre-populated content
 // and returns the edited message.
 func getMessageFromEditorWithContent(initialContent string) (string, error) {
-	editor := os.Getenv("EDITOR")
-	if editor == "" {
-		return "", fmt.Errorf("EDITOR environment variable is not set")
+	if _, err := cli.ResolveEditor(os.Getenv(cli.EditorEnvironmentVariable)); err != nil {
+		return "", err
 	}
 
 	tmpFile, err := os.CreateTemp("", "jira-comment-*.md")
@@ -106,12 +105,7 @@ func getMessageFromEditorWithContent(initialContent string) (string, error) {
 	tmpFile.Close()
 	defer os.Remove(tmpFileName)
 
-	cmd := exec.Command(editor, tmpFileName)
-	cmd.Stdin = os.Stdin
-	cmd.Stdout = os.Stdout
-	cmd.Stderr = os.Stderr
-
-	if err := cmd.Run(); err != nil {
+	if err := cli.EditFile(tmpFileName); err != nil {
 		return "", fmt.Errorf("failed to run editor: %w", err)
 	}
 
