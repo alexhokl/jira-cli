@@ -196,12 +196,12 @@ func getAllCustomFields(client *swagger.APIClient, ctx context.Context) ([]custo
 					schema = extractSchemaName(custom)
 				}
 			}
-		customFields = append(customFields, customFieldDetails{
-			ID:        field.GetId(),
-			Name:      field.GetName(),
-			FieldType: fieldType,
-			Schema:    schema,
-		})
+			customFields = append(customFields, customFieldDetails{
+				ID:        field.GetId(),
+				Name:      field.GetName(),
+				FieldType: fieldType,
+				Schema:    schema,
+			})
 		}
 	}
 
@@ -252,12 +252,12 @@ func getCustomFieldsPaginated(client *swagger.APIClient, ctx context.Context, pr
 				schemaName = extractSchemaName(custom)
 			}
 
-		customFields = append(customFields, customFieldDetails{
-			ID:        field.GetId(),
-			Name:      field.GetName(),
-			FieldType: fieldType,
-			Schema:    schemaName,
-		})
+			customFields = append(customFields, customFieldDetails{
+				ID:        field.GetId(),
+				Name:      field.GetName(),
+				FieldType: fieldType,
+				Schema:    schemaName,
+			})
 		}
 
 		// Check if we've fetched all results
@@ -312,7 +312,7 @@ func getCustomFieldsForProjectAndIssueType(client *swagger.APIClient, ctx contex
 		return nil, err
 	}
 
-		// Build a map for quick lookup
+	// Build a map for quick lookup
 	fieldInfoMap := make(map[string]customFieldDetails)
 	for _, f := range allFields {
 		fieldInfoMap[f.ID] = f

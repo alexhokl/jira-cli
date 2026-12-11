@@ -746,9 +746,9 @@ func TestListCustomFieldsLimit_CapsResults(t *testing.T) {
 	}
 
 	tests := []struct {
-		name       string
-		limit      int32
-		wantLen    int
+		name    string
+		limit   int32
+		wantLen int
 	}{
 		{"limit=2 caps at 2", 2, 2},
 		{"limit=5 keeps all 5", 5, 5},

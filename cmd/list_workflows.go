@@ -86,11 +86,11 @@ func runListWorkflows(cmd *cobra.Command, _ []string) error {
 		}
 
 		for _, wf := range result.GetValues() {
-		id := wf.GetId()
-		workflows = append(workflows, workflowInfo{
-			Name:        id.GetName(),
-			Description: wf.GetDescription(),
-		})
+			id := wf.GetId()
+			workflows = append(workflows, workflowInfo{
+				Name:        id.GetName(),
+				Description: wf.GetDescription(),
+			})
 		}
 
 		// Check if we've fetched all results
