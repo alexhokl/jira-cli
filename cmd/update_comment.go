@@ -3,6 +3,7 @@ package cmd
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
 
 	"github.com/alexhokl/helper/cli"
@@ -109,7 +110,7 @@ func getMessageFromEditorWithContent(initialContent string) (string, error) {
 		return "", fmt.Errorf("failed to run editor: %w", err)
 	}
 
-	content, err := os.ReadFile(tmpFileName)
+	content, err := os.ReadFile(filepath.Clean(tmpFileName))
 	if err != nil {
 		return "", fmt.Errorf("failed to read temporary file: %w", err)
 	}

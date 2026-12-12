@@ -150,7 +150,7 @@ func writeAttachmentParts(mw *multipart.Writer, paths []string) error {
 }
 
 func writeAttachmentPart(mw *multipart.Writer, path string) error {
-	f, err := os.Open(path)
+	f, err := os.Open(filepath.Clean(path))
 	if err != nil {
 		return err
 	}

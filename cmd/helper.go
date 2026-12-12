@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"regexp"
 	"runtime"
 	"strings"
@@ -146,7 +147,7 @@ func getMessageFromEditor() (string, error) {
 		return "", fmt.Errorf("failed to run editor: %w", err)
 	}
 
-	content, err := os.ReadFile(tmpFileName)
+	content, err := os.ReadFile(filepath.Clean(tmpFileName))
 	if err != nil {
 		return "", fmt.Errorf("failed to read temporary file: %w", err)
 	}
