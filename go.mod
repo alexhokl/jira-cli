@@ -3,7 +3,7 @@ module github.com/alexhokl/jira-cli
 go 1.27.5
 
 require (
-	github.com/alexhokl/helper v0.0.101
+	github.com/alexhokl/helper v0.0.102
 	github.com/alexhokl/jira-cli/swagger v0.0.0-00010101000000-000000000000
 	github.com/alexhokl/jira-cli/swagger_software v0.0.0-00010101000000-000000000000
 	github.com/fatih/color v1.18.0
@@ -27,8 +27,8 @@ require (
 	github.com/subosito/gotenv v1.6.0 // indirect
 	go.yaml.in/yaml/v3 v3.0.4 // indirect
 	golang.org/x/oauth2 v0.37.0 // indirect
-	golang.org/x/sys v0.49.0 // indirect
-	golang.org/x/text v0.43.0 // indirect
+	golang.org/x/sys v0.51.0 // indirect
+	golang.org/x/text v0.45.0 // indirect
 	gopkg.in/validator.v2 v2.0.1 // indirect
 )
 
