@@ -989,17 +989,18 @@ func filterBoardsByType(boards []swagger_software.GetAllBoards200ResponseValuesI
 }
 
 // openBrowser opens the specified URL in the default browser.
-// It uses platform-specific commands: open on macOS, xdg-open on Linux, and cmd /c start on Windows.
+// It uses platform-specific commands: open on macOS, xdg-open on Linux, and rundll32 url.dll,FileProtocolHandler on Windows
+// (not "cmd /c start", where cmd.exe treats & in a URL as a command separator).
 func openBrowser(url string) error {
 	var cmd *exec.Cmd
 
 	switch runtime.GOOS {
 	case "darwin":
-		cmd = exec.Command("open", url)
+		cmd = exec.Command("open", url) // #nosec G204 -- fixed opener binary; url is a single argument, no shell
 	case "linux":
-		cmd = exec.Command("xdg-open", url)
+		cmd = exec.Command("xdg-open", url) // #nosec G204 -- fixed opener binary; url is a single argument, no shell
 	case "windows":
-		cmd = exec.Command("cmd", "/c", "start", url)
+		cmd = exec.Command("rundll32", "url.dll,FileProtocolHandler", url) // #nosec G204 -- fixed opener binary; url is a single argument, no shell
 	default:
 		return fmt.Errorf("unsupported platform: %s", runtime.GOOS)
 	}
