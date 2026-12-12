@@ -59,7 +59,7 @@ func runListProjects(_ *cobra.Command, _ []string) error {
 
 		allProjects = append(allProjects, result.GetValues()...)
 
-		if listProjectsOpts.maxResults > 0 && int32(len(allProjects)) >= listProjectsOpts.maxResults {
+		if listProjectsOpts.maxResults > 0 && len(allProjects) >= int(listProjectsOpts.maxResults) {
 			allProjects = allProjects[:listProjectsOpts.maxResults]
 			break
 		}

@@ -3,6 +3,7 @@ package cmd
 import (
 	"fmt"
 
+	"github.com/alexhokl/helper/inthelper"
 	"github.com/fatih/color"
 	"github.com/spf13/cobra"
 
@@ -115,17 +116,20 @@ func runListUsers(_ *cobra.Command, _ []string) error {
 		}
 
 		// If user specified a limit, stop when we have enough
-		if listUsersOpts.maxResults > 0 && int32(len(allUsers)) >= listUsersOpts.maxResults {
+		if listUsersOpts.maxResults > 0 && len(allUsers) >= int(listUsersOpts.maxResults) {
 			allUsers = allUsers[:listUsersOpts.maxResults]
 			break
 		}
 
 		// If we got fewer results than requested, we've reached the end
-		if int32(len(result)) < pageSize {
+		if len(result) < int(pageSize) {
 			break
 		}
 
-		startAt += int32(len(result))
+		startAt, err = inthelper.ToInt32(int(startAt) + len(result))
+		if err != nil {
+			return fmt.Errorf("unable to page users: %w", err)
+		}
 	}
 
 	if len(allUsers) == 0 {

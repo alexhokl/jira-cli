@@ -132,7 +132,7 @@ func runListStatus(_ *cobra.Command, _ []string) error {
 			break
 		}
 
-		if listStatusOpts.maxResults > 0 && int32(len(statuses)) >= listStatusOpts.maxResults {
+		if listStatusOpts.maxResults > 0 && len(statuses) >= int(listStatusOpts.maxResults) {
 			statuses = statuses[:listStatusOpts.maxResults]
 			break
 		}

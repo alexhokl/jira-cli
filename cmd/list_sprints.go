@@ -89,7 +89,7 @@ func runListSprints(_ *cobra.Command, _ []string) error {
 			}
 		}
 
-		if listSprintsOpts.maxResults > 0 && int32(len(allSprints)) >= listSprintsOpts.maxResults {
+		if listSprintsOpts.maxResults > 0 && len(allSprints) >= int(listSprintsOpts.maxResults) {
 			allSprints = allSprints[:listSprintsOpts.maxResults]
 			break
 		}

@@ -182,7 +182,7 @@ func runListIssues(_ *cobra.Command, _ []string) error {
 		allIssues = append(allIssues, result.GetIssues()...)
 
 		// If user specified a limit, stop when we have enough
-		if totalLimit > 0 && int32(len(allIssues)) >= totalLimit {
+		if totalLimit > 0 && len(allIssues) >= int(totalLimit) {
 			allIssues = allIssues[:totalLimit]
 			break
 		}

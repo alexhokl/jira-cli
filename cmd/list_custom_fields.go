@@ -112,7 +112,7 @@ func runListCustomFields(_ *cobra.Command, _ []string) error {
 	}
 
 	// Apply limit if specified
-	if listCustomFieldsOpts.maxResults > 0 && int32(len(customFields)) > listCustomFieldsOpts.maxResults {
+	if listCustomFieldsOpts.maxResults > 0 && len(customFields) > int(listCustomFieldsOpts.maxResults) {
 		customFields = customFields[:listCustomFieldsOpts.maxResults]
 	}
 

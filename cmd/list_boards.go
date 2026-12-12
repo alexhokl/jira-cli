@@ -76,7 +76,7 @@ func runListBoards(_ *cobra.Command, _ []string) error {
 
 		allBoards = append(allBoards, result.GetValues()...)
 
-		if listBoardsOpts.maxResults > 0 && int32(len(allBoards)) >= listBoardsOpts.maxResults {
+		if listBoardsOpts.maxResults > 0 && len(allBoards) >= int(listBoardsOpts.maxResults) {
 			allBoards = allBoards[:listBoardsOpts.maxResults]
 			break
 		}

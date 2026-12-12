@@ -98,7 +98,7 @@ func runListWorkflows(cmd *cobra.Command, _ []string) error {
 			break
 		}
 
-		if listWorkflowsOpts.maxResults > 0 && int32(len(workflows)) >= listWorkflowsOpts.maxResults {
+		if listWorkflowsOpts.maxResults > 0 && len(workflows) >= int(listWorkflowsOpts.maxResults) {
 			workflows = workflows[:listWorkflowsOpts.maxResults]
 			break
 		}

@@ -57,7 +57,7 @@ func runListLabels(_ *cobra.Command, _ []string) error {
 		allLabels = append(allLabels, result.GetValues()...)
 
 		// If user specified a limit, stop when we have enough
-		if listLabelsOpts.maxResults > 0 && int32(len(allLabels)) >= listLabelsOpts.maxResults {
+		if listLabelsOpts.maxResults > 0 && len(allLabels) >= int(listLabelsOpts.maxResults) {
 			allLabels = allLabels[:listLabelsOpts.maxResults]
 			break
 		}

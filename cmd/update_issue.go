@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/alexhokl/helper/inthelper"
 	"github.com/spf13/cobra"
 
 	"github.com/alexhokl/jira-cli/swagger"
@@ -654,12 +655,15 @@ func getFieldAllowedValues(client *swagger.APIClient, ctx context.Context, proje
 
 		// Check if we've fetched all results
 		total := result.GetTotal()
-		fetched := startAt + int32(len(fields))
+		fetched, err := inthelper.ToInt32(int(startAt) + len(fields))
+		if err != nil {
+			return nil, fmt.Errorf("unable to page create metadata: %w", err)
+		}
 		if int64(fetched) >= total || len(fields) == 0 {
 			break
 		}
 
-		startAt += int32(len(fields))
+		startAt = fetched
 	}
 
 	return nil, nil
