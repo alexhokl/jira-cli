@@ -7,6 +7,7 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+	"time"
 )
 
 // fullIssueJSON is an issue response with every section runGetIssue prints
@@ -286,6 +287,19 @@ func TestRunGetIssue(t *testing.T) {
 		}
 		if !strings.Contains(out, "Opening https://testorg.atlassian.net/browse/PROJ-9 in browser") {
 			t.Errorf("unexpected output %q", out)
+		}
+
+		// the opener runs asynchronously; wait for it so the temp dir can be removed
+		deadline := time.Now().Add(5 * time.Second)
+		for {
+			data, err := os.ReadFile(marker)
+			if err == nil && strings.TrimSpace(string(data)) == "https://testorg.atlassian.net/browse/PROJ-9" {
+				break
+			}
+			if time.Now().After(deadline) {
+				t.Fatalf("opener was not called with the issue URL (last read %q, err %v)", data, err)
+			}
+			time.Sleep(10 * time.Millisecond)
 		}
 	})
 }
