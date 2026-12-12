@@ -147,7 +147,7 @@ func init() {
 	flags.StringArrayVar(&updateIssueOpts.customFields, "custom-field", nil, "Custom field to update in format 'name=value' (can be specified multiple times)")
 	flags.StringVar(&updateIssueOpts.parent, "parent", "", "Parent issue key to assign (use 'none' to remove parent; not supported for subtasks unless combined with --type)")
 
-	updateIssueCmd.MarkFlagRequired("id")
+	_ = updateIssueCmd.MarkFlagRequired("id")
 }
 
 func runUpdateIssue(_ *cobra.Command, _ []string) error {

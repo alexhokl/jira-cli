@@ -46,10 +46,10 @@ func init() {
 	flags.StringVarP(&updateWorkflowStatusPropertyOpts.property, "property", "p", "", "Property key (required)")
 	flags.StringVarP(&updateWorkflowStatusPropertyOpts.value, "value", "v", "", "Property value (required)")
 
-	updateWorkflowStatusPropertyCmd.MarkFlagRequired("name")
-	updateWorkflowStatusPropertyCmd.MarkFlagRequired("status")
-	updateWorkflowStatusPropertyCmd.MarkFlagRequired("property")
-	updateWorkflowStatusPropertyCmd.MarkFlagRequired("value")
+	_ = updateWorkflowStatusPropertyCmd.MarkFlagRequired("name")
+	_ = updateWorkflowStatusPropertyCmd.MarkFlagRequired("status")
+	_ = updateWorkflowStatusPropertyCmd.MarkFlagRequired("property")
+	_ = updateWorkflowStatusPropertyCmd.MarkFlagRequired("value")
 }
 
 func runUpdateWorkflowStatusProperty(_ *cobra.Command, _ []string) error {

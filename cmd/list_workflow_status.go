@@ -37,7 +37,7 @@ func init() {
 	flags.StringVarP(&listWorkflowStatusOpts.name, "name", "n", "", "Workflow name")
 	flags.StringVar(&listWorkflowStatusOpts.format, "format", "table", "Output format: table or json")
 
-	listWorkflowStatusCmd.MarkFlagRequired("name")
+	_ = listWorkflowStatusCmd.MarkFlagRequired("name")
 }
 
 func runListWorkflowStatus(_ *cobra.Command, _ []string) error {

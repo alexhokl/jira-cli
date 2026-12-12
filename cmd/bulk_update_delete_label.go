@@ -47,7 +47,7 @@ func init() {
 	flags.StringVarP(&bulkUpdateDeleteLabelOpts.project, "project", "p", "", "Filter by project key")
 	flags.BoolVar(&bulkUpdateDeleteLabelOpts.dryRun, "dry-run", false, "Preview changes without applying them")
 
-	bulkUpdateDeleteLabelCmd.MarkFlagRequired("name")
+	_ = bulkUpdateDeleteLabelCmd.MarkFlagRequired("name")
 }
 
 func runBulkUpdateDeleteLabel(_ *cobra.Command, _ []string) error {

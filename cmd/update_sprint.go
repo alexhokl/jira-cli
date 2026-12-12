@@ -33,7 +33,7 @@ func init() {
 	flags.StringVarP(&updateSprintOpts.start, "start", "s", "", "Start date (format: 2006-01-02)")
 	flags.StringVarP(&updateSprintOpts.end, "end", "e", "", "End date (format: 2006-01-02)")
 
-	updateSprintCmd.MarkFlagRequired("id")
+	_ = updateSprintCmd.MarkFlagRequired("id")
 }
 
 func runUpdateSprint(_ *cobra.Command, _ []string) error {

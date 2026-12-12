@@ -40,8 +40,8 @@ func init() {
 	flags.StringVarP(&updateCommentOpts.issueID, "issue", "i", "", "Issue ID (e.g., PROJ-123)")
 	flags.StringVarP(&updateCommentOpts.commentID, "comment-id", "c", "", "Comment ID")
 
-	updateCommentCmd.MarkFlagRequired("issue")
-	updateCommentCmd.MarkFlagRequired("comment-id")
+	_ = updateCommentCmd.MarkFlagRequired("issue")
+	_ = updateCommentCmd.MarkFlagRequired("comment-id")
 }
 
 func runUpdateComment(_ *cobra.Command, _ []string) error {
@@ -99,12 +99,14 @@ func getMessageFromEditorWithContent(initialContent string) (string, error) {
 
 	// Write the initial content to the temp file
 	if _, err := tmpFile.WriteString(initialContent); err != nil {
-		tmpFile.Close()
-		os.Remove(tmpFileName)
+		_ = tmpFile.Close()
+		_ = os.Remove(tmpFileName)
 		return "", fmt.Errorf("failed to write initial content: %w", err)
 	}
-	tmpFile.Close()
 	defer os.Remove(tmpFileName)
+	if err := tmpFile.Close(); err != nil {
+		return "", fmt.Errorf("failed to close temporary file: %w", err)
+	}
 
 	if err := cli.EditFile(tmpFileName); err != nil {
 		return "", fmt.Errorf("failed to run editor: %w", err)

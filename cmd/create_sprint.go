@@ -32,8 +32,8 @@ func init() {
 	flags.StringVarP(&createSprintOpts.start, "start", "s", "", "Start date (format: 2006-01-02)")
 	flags.StringVarP(&createSprintOpts.end, "end", "e", "", "End date (format: 2006-01-02)")
 
-	createSprintCmd.MarkFlagRequired("board-id")
-	createSprintCmd.MarkFlagRequired("name")
+	_ = createSprintCmd.MarkFlagRequired("board-id")
+	_ = createSprintCmd.MarkFlagRequired("name")
 }
 
 func runCreateSprint(_ *cobra.Command, _ []string) error {

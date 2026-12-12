@@ -42,7 +42,7 @@ func init() {
 	flags := deleteIssueTypeCmd.Flags()
 	flags.StringVarP(&deleteIssueTypeOpts.id, "id", "i", "", "Issue type ID (required)")
 	flags.StringVarP(&deleteIssueTypeOpts.alternativeId, "alternative", "a", "", "Alternative issue type ID to migrate existing issues to")
-	deleteIssueTypeCmd.MarkFlagRequired("id")
+	_ = deleteIssueTypeCmd.MarkFlagRequired("id")
 }
 
 func runDeleteIssueType(_ *cobra.Command, _ []string) error {

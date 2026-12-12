@@ -53,7 +53,7 @@ func init() {
 	flags.BoolVar(&getIssueOpts.noImages, "no-images", false, "Do not display images inline")
 	flags.BoolVarP(&getIssueOpts.view, "view", "v", false, "Open the issue in the default browser")
 
-	getIssueCmd.MarkFlagRequired("id")
+	_ = getIssueCmd.MarkFlagRequired("id")
 }
 
 func runGetIssue(_ *cobra.Command, _ []string) error {

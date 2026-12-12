@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/fatih/color"
@@ -92,8 +93,10 @@ func runListIssueTypeSchemes(_ *cobra.Command, _ []string) error {
 	var projectIds []int64
 	for _, p := range projects {
 		projectIdToKey[p.GetId()] = p.GetKey()
-		var id int64
-		fmt.Sscanf(p.GetId(), "%d", &id)
+		id, err := strconv.ParseInt(p.GetId(), 10, 64)
+		if err != nil {
+			return fmt.Errorf("invalid project ID %q: %w", p.GetId(), err)
+		}
 		projectIds = append(projectIds, id)
 	}
 

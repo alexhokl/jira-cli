@@ -93,7 +93,7 @@ func init() {
 	flags.StringVarP(&listIssuesOpts.project, "project", "p", "", "Filter by project key")
 	flags.StringVarP(&listIssuesOpts.status, "status", "s", "", "Filter by status (e.g., 'In Progress', 'Done')")
 	flags.StringSliceVar(&listIssuesOpts.statusCategories, "status-category", nil, "Filter by status category (TODO, IN_PROGRESS, DONE); can be specified multiple times")
-	listIssuesCmd.RegisterFlagCompletionFunc("status-category", func(_ *cobra.Command, _ []string, _ string) ([]string, cobra.ShellCompDirective) { //nolint:errcheck
+	_ = listIssuesCmd.RegisterFlagCompletionFunc("status-category", func(_ *cobra.Command, _ []string, _ string) ([]string, cobra.ShellCompDirective) {
 		return []string{"TODO", "IN_PROGRESS", "DONE"}, cobra.ShellCompDirectiveNoFileComp
 	})
 	flags.StringVarP(&listIssuesOpts.assignee, "assignee", "a", "", "Filter by assignee (use 'me' or 'currentUser()' for yourself, 'unassigned' for unassigned)")

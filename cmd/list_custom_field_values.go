@@ -49,7 +49,7 @@ func init() {
 	flags.BoolVar(&listCustomFieldValuesOpts.showDisabled, "show-disabled", false, "Show disabled values (hidden by default)")
 	flags.BoolVar(&listCustomFieldValuesOpts.idOnly, "id-only", false, "Output only IDs, one per line")
 	flags.BoolVar(&listCustomFieldValuesOpts.valueOnly, "value-only", false, "Output only values, one per line")
-	listCustomFieldValuesCmd.MarkFlagRequired("name")
+	_ = listCustomFieldValuesCmd.MarkFlagRequired("name")
 	listCustomFieldValuesCmd.MarkFlagsMutuallyExclusive("id-only", "value-only")
 	flags.StringVar(&listCustomFieldValuesOpts.format, "format", "table", "Output format: table or json")
 }

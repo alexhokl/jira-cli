@@ -50,8 +50,8 @@ func init() {
 	flags.StringSliceVarP(&createAttachmentOpts.files, "file", "f", nil, "Path of a file to attach (repeatable)")
 	flags.StringVar(&createAttachmentOpts.format, "format", "table", "Output format: table or json")
 
-	createAttachmentCmd.MarkFlagRequired("id")
-	createAttachmentCmd.MarkFlagRequired("file")
+	_ = createAttachmentCmd.MarkFlagRequired("id")
+	_ = createAttachmentCmd.MarkFlagRequired("file")
 }
 
 func runCreateAttachment(_ *cobra.Command, _ []string) error {
@@ -110,7 +110,7 @@ func uploadAttachments(serverURL, email, apiKey, issueKey string, paths []string
 	endpoint := fmt.Sprintf("%s/rest/api/3/issue/%s/attachments", strings.TrimRight(serverURL, "/"), url.PathEscape(issueKey))
 	req, err := http.NewRequest(http.MethodPost, endpoint, pr)
 	if err != nil {
-		pr.Close()
+		_ = pr.Close()
 		return nil, fmt.Errorf("failed to create request: %w", err)
 	}
 	req.SetBasicAuth(email, apiKey)

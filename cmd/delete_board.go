@@ -31,7 +31,7 @@ func init() {
 
 	flags := deleteBoardCmd.Flags()
 	flags.Int64VarP(&deleteBoardOpts.boardId, "id", "i", 0, "Board ID (required)")
-	deleteBoardCmd.MarkFlagRequired("id")
+	_ = deleteBoardCmd.MarkFlagRequired("id")
 }
 
 func runDeleteBoard(_ *cobra.Command, _ []string) error {

@@ -54,8 +54,8 @@ func init() {
 	flags.StringVarP(&createStatusOpts.category, "category", "c", "", "Status category: TODO, IN_PROGRESS, DONE (required)")
 	flags.StringVarP(&createStatusOpts.description, "description", "d", "", "Status description")
 	flags.StringVarP(&createStatusOpts.project, "project", "p", "", "Project key (for project-scoped status in team-managed projects)")
-	createStatusCmd.MarkFlagRequired("name")
-	createStatusCmd.MarkFlagRequired("category")
+	_ = createStatusCmd.MarkFlagRequired("name")
+	_ = createStatusCmd.MarkFlagRequired("category")
 }
 
 func runCreateStatus(_ *cobra.Command, _ []string) error {

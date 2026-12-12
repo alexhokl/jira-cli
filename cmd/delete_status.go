@@ -37,7 +37,7 @@ func init() {
 
 	flags := deleteStatusCmd.Flags()
 	flags.StringVarP(&deleteStatusOpts.id, "id", "i", "", "Status ID (required)")
-	deleteStatusCmd.MarkFlagRequired("id")
+	_ = deleteStatusCmd.MarkFlagRequired("id")
 }
 
 func runDeleteStatus(_ *cobra.Command, _ []string) error {

@@ -51,7 +51,7 @@ func (t *timeFixTransport) RoundTrip(req *http.Request) (*http.Response, error) 
 
 	// Read the response body
 	body, err := io.ReadAll(resp.Body)
-	resp.Body.Close()
+	_ = resp.Body.Close()
 	if err != nil {
 		return nil, err
 	}
@@ -140,8 +140,10 @@ func getMessageFromEditor() (string, error) {
 		return "", fmt.Errorf("failed to create temporary file: %w", err)
 	}
 	tmpFileName := tmpFile.Name()
-	tmpFile.Close()
 	defer os.Remove(tmpFileName)
+	if err := tmpFile.Close(); err != nil {
+		return "", fmt.Errorf("failed to close temporary file: %w", err)
+	}
 
 	if err := cli.EditFile(tmpFileName); err != nil {
 		return "", fmt.Errorf("failed to run editor: %w", err)
@@ -408,7 +410,7 @@ func getSprintsForBoard(client *swagger_software.APIClient, ctx context.Context,
 		}
 
 		body, err := io.ReadAll(resp.Body)
-		resp.Body.Close()
+		_ = resp.Body.Close()
 		if err != nil {
 			return nil, fmt.Errorf("failed to read response body: %w", err)
 		}

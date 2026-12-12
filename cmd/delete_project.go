@@ -38,7 +38,7 @@ func init() {
 	flags := deleteProjectCmd.Flags()
 	flags.StringVarP(&deleteProjectOpts.projectKey, "id", "i", "", "Project ID or key (required)")
 	flags.BoolVar(&deleteProjectOpts.enableUndo, "permanent", false, "Permanently delete (skip recycle bin)")
-	deleteProjectCmd.MarkFlagRequired("id")
+	_ = deleteProjectCmd.MarkFlagRequired("id")
 }
 
 func runDeleteProject(_ *cobra.Command, _ []string) error {

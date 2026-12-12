@@ -35,7 +35,7 @@ func init() {
 
 	flags := listIssueTransitionsCmd.Flags()
 	flags.StringVarP(&listIssueTransitionsOpts.id, "id", "i", "", "Issue ID (e.g., PROJ-123) (required)")
-	listIssueTransitionsCmd.MarkFlagRequired("id")
+	_ = listIssueTransitionsCmd.MarkFlagRequired("id")
 	flags.StringVar(&listIssueTransitionsOpts.format, "format", "table", "Output format: table or json")
 }
 

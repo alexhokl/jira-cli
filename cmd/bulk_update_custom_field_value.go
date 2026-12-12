@@ -54,9 +54,9 @@ func init() {
 	flags.StringVarP(&bulkUpdateCustomFieldValueOpts.project, "project", "p", "", "Filter by project key")
 	flags.BoolVar(&bulkUpdateCustomFieldValueOpts.dryRun, "dry-run", false, "Preview changes without applying them")
 
-	bulkUpdateCustomFieldValueCmd.MarkFlagRequired("name")
-	bulkUpdateCustomFieldValueCmd.MarkFlagRequired("old")
-	bulkUpdateCustomFieldValueCmd.MarkFlagRequired("new")
+	_ = bulkUpdateCustomFieldValueCmd.MarkFlagRequired("name")
+	_ = bulkUpdateCustomFieldValueCmd.MarkFlagRequired("old")
+	_ = bulkUpdateCustomFieldValueCmd.MarkFlagRequired("new")
 }
 
 func runBulkUpdateCustomFieldValue(_ *cobra.Command, _ []string) error {

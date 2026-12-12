@@ -29,7 +29,7 @@ func init() {
 	flags.StringVarP(&createCommentOpts.id, "id", "i", "", "Issue ID")
 	flags.StringVarP(&createCommentOpts.message, "message", "m", "", "Message")
 
-	createCommentCmd.MarkFlagRequired("id")
+	_ = createCommentCmd.MarkFlagRequired("id")
 }
 
 func runCreateComment(_ *cobra.Command, _ []string) error {

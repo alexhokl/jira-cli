@@ -26,7 +26,7 @@ func init() {
 	flags := closeSprintCmd.Flags()
 	flags.Int64VarP(&closeSprintOpts.id, "id", "i", 0, "Sprint ID (required)")
 
-	closeSprintCmd.MarkFlagRequired("id")
+	_ = closeSprintCmd.MarkFlagRequired("id")
 }
 
 func runCloseSprint(_ *cobra.Command, _ []string) error {

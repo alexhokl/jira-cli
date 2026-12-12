@@ -49,8 +49,8 @@ func init() {
 	flags.StringVarP(&bulkUpdateRenameLabelOpts.project, "project", "p", "", "Filter by project key")
 	flags.BoolVar(&bulkUpdateRenameLabelOpts.dryRun, "dry-run", false, "Preview changes without applying them")
 
-	bulkUpdateRenameLabelCmd.MarkFlagRequired("old")
-	bulkUpdateRenameLabelCmd.MarkFlagRequired("new")
+	_ = bulkUpdateRenameLabelCmd.MarkFlagRequired("old")
+	_ = bulkUpdateRenameLabelCmd.MarkFlagRequired("new")
 }
 
 func runBulkUpdateRenameLabel(_ *cobra.Command, _ []string) error {

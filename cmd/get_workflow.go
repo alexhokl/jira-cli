@@ -31,7 +31,7 @@ func init() {
 
 	flags := getWorkflowCmd.Flags()
 	flags.StringVarP(&getWorkflowOpts.name, "name", "n", "", "Workflow name (required)")
-	getWorkflowCmd.MarkFlagRequired("name")
+	_ = getWorkflowCmd.MarkFlagRequired("name")
 }
 
 func runGetWorkflow(_ *cobra.Command, _ []string) error {

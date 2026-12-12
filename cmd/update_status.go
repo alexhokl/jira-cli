@@ -56,7 +56,7 @@ func init() {
 	flags.StringVarP(&updateStatusOpts.name, "name", "n", "", "New status name")
 	flags.StringVarP(&updateStatusOpts.category, "category", "c", "", "Status category: TODO, IN_PROGRESS, DONE")
 	flags.StringVarP(&updateStatusOpts.description, "description", "d", "", "Status description")
-	updateStatusCmd.MarkFlagRequired("id")
+	_ = updateStatusCmd.MarkFlagRequired("id")
 }
 
 func runUpdateStatus(_ *cobra.Command, _ []string) error {

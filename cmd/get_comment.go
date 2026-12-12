@@ -38,8 +38,8 @@ func init() {
 	flags.BoolVar(&getCommentOpts.commentOnly, "comment-only", false, "Print comment body only, without ID, author, or date")
 	flags.StringVar(&getCommentOpts.format, "format", "table", "Output format: table or json")
 
-	getCommentCmd.MarkFlagRequired("id")
-	getCommentCmd.MarkFlagRequired("comment-id")
+	_ = getCommentCmd.MarkFlagRequired("id")
+	_ = getCommentCmd.MarkFlagRequired("comment-id")
 }
 
 func runGetComment(_ *cobra.Command, _ []string) error {

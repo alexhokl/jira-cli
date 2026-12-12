@@ -30,7 +30,7 @@ func init() {
 	flags := getStatusCmd.Flags()
 	flags.StringVarP(&getStatusOpts.id, "id", "i", "", "Status ID")
 
-	getStatusCmd.MarkFlagRequired("id")
+	_ = getStatusCmd.MarkFlagRequired("id")
 }
 
 func runGetStatus(_ *cobra.Command, _ []string) error {

@@ -38,7 +38,7 @@ func init() {
 	flags.Int32Var(&listSprintsOpts.maxResults, "limit", 0, "Maximum number of results to return (0 for all)")
 	flags.StringVar(&listSprintsOpts.format, "format", "table", "Output format: table or json")
 
-	listSprintsCmd.MarkFlagRequired("board-id")
+	_ = listSprintsCmd.MarkFlagRequired("board-id")
 }
 
 // sprintsResponse represents the paginated response from GetAllSprints API
@@ -71,7 +71,7 @@ func runListSprints(_ *cobra.Command, _ []string) error {
 		}
 
 		body, err := io.ReadAll(resp.Body)
-		resp.Body.Close()
+		_ = resp.Body.Close()
 		if err != nil {
 			return fmt.Errorf("failed to read response body: %w", err)
 		}

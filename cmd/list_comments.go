@@ -50,7 +50,7 @@ func init() {
 	flags.BoolVar(&listCommentsOpts.commentOnly, "comment-only", false, "Print comment body only, without ID, author, or date")
 	flags.StringVar(&listCommentsOpts.format, "format", "table", "Output format: table or json")
 
-	listCommentsCmd.MarkFlagRequired("id")
+	_ = listCommentsCmd.MarkFlagRequired("id")
 }
 
 func runListComments(_ *cobra.Command, _ []string) error {

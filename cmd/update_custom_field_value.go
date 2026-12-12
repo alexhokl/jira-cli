@@ -58,8 +58,8 @@ func init() {
 	flags.StringVarP(&updateCustomFieldValueOpts.newValue, "new", "w", "", "New option value")
 	flags.BoolVarP(&updateCustomFieldValueOpts.enable, "enable", "e", false, "Enable (true) or disable (false) the option")
 
-	updateCustomFieldValueCmd.MarkFlagRequired("name")
-	updateCustomFieldValueCmd.MarkFlagRequired("old")
+	_ = updateCustomFieldValueCmd.MarkFlagRequired("name")
+	_ = updateCustomFieldValueCmd.MarkFlagRequired("old")
 }
 
 func runUpdateCustomFieldValue(cmd *cobra.Command, _ []string) error {

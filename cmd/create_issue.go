@@ -75,9 +75,9 @@ func init() {
 	flags.StringVar(&createIssueOpts.sprint, "sprint", "", "Sprint ID or name to add the issue to")
 	flags.StringArrayVar(&createIssueOpts.customFields, "custom-field", nil, "Custom field in format 'name=value' (can be specified multiple times)")
 
-	createIssueCmd.MarkFlagRequired("project")
-	createIssueCmd.MarkFlagRequired("type")
-	createIssueCmd.MarkFlagRequired("summary")
+	_ = createIssueCmd.MarkFlagRequired("project")
+	_ = createIssueCmd.MarkFlagRequired("type")
+	_ = createIssueCmd.MarkFlagRequired("summary")
 }
 
 func runCreateIssue(_ *cobra.Command, _ []string) error {

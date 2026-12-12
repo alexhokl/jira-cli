@@ -39,7 +39,7 @@ func init() {
 	flags.Int64VarP(&getSprintOpts.id, "id", "i", 0, "Sprint ID")
 	flags.StringVar(&getSprintOpts.format, "format", "text", "Output format (text, json)")
 
-	getSprintCmd.MarkFlagRequired("id")
+	_ = getSprintCmd.MarkFlagRequired("id")
 }
 
 func runGetSprint(_ *cobra.Command, _ []string) error {
@@ -52,7 +52,7 @@ func runGetSprint(_ *cobra.Command, _ []string) error {
 	}
 
 	body, err := io.ReadAll(resp.Body)
-	resp.Body.Close()
+	_ = resp.Body.Close()
 	if err != nil {
 		return fmt.Errorf("failed to read response body: %w", err)
 	}
