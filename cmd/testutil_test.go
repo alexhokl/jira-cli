@@ -3,8 +3,12 @@ package cmd
 import (
 	"context"
 	"encoding/json"
+	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"sync"
+	"testing"
 
 	"github.com/alexhokl/jira-cli/swagger"
 	"github.com/alexhokl/jira-cli/swagger_software"
@@ -363,4 +367,162 @@ func buildField(id, name string, custom bool) map[string]interface{} {
 		"name":   name,
 		"custom": custom,
 	}
+}
+
+// Helpers for running command RunE functions against a mock server
+
+// useMockServer starts a mock server for handler and points newClient and
+// newSoftwareClient at it for the duration of the test. It also sets test
+// credentials in viper, disables colour output and redirects HOME to a
+// temporary directory so nothing outside t.TempDir() is read or written.
+func useMockServer(t *testing.T, handler http.HandlerFunc) *httptest.Server {
+	t.Helper()
+	server := httptest.NewServer(handler)
+	t.Cleanup(server.Close)
+
+	t.Setenv("HOME", t.TempDir())
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+
+	setupTestViper()
+	t.Cleanup(resetTestViper)
+
+	prevURL := overrideServerURL
+	overrideServerURL = server.URL
+	t.Cleanup(func() { overrideServerURL = prevURL })
+
+	prevNoColor := noColor
+	noColor = true
+	t.Cleanup(func() { noColor = prevNoColor })
+
+	return server
+}
+
+// captureStdout runs fn while capturing everything written to os.Stdout.
+func captureStdout(t *testing.T, fn func() error) (string, error) {
+	t.Helper()
+	r, w, err := os.Pipe()
+	if err != nil {
+		t.Fatalf("os.Pipe: %v", err)
+	}
+	orig := os.Stdout
+	os.Stdout = w
+
+	done := make(chan string)
+	go func() {
+		data, _ := io.ReadAll(r)
+		done <- string(data)
+	}()
+
+	fnErr := fn()
+
+	_ = w.Close()
+	os.Stdout = orig
+	out := <-done
+	_ = r.Close()
+	return stripAnsi(out), fnErr
+}
+
+// recordedRequest is a request received by a recordingRouter
+type recordedRequest struct {
+	Method string
+	Path   string
+	Query  string
+	Body   []byte
+}
+
+// jsonBody decodes the recorded request body as a JSON object.
+func (r recordedRequest) jsonBody(t *testing.T) map[string]any {
+	t.Helper()
+	body := map[string]any{}
+	if err := json.Unmarshal(r.Body, &body); err != nil {
+		t.Fatalf("failed to decode request body %q: %v", string(r.Body), err)
+	}
+	return body
+}
+
+// mockRoute is a canned response for "METHOD /path" in a recordingRouter
+type mockRoute struct {
+	status int
+	body   string
+}
+
+// recordingRouter serves canned JSON responses keyed by "METHOD /path" and
+// records every request it receives. Unknown routes return 404.
+type recordingRouter struct {
+	mu       sync.Mutex
+	routes   map[string]mockRoute
+	requests []recordedRequest
+}
+
+func newRecordingRouter(routes map[string]mockRoute) *recordingRouter {
+	return &recordingRouter{routes: routes}
+}
+
+func (rr *recordingRouter) handler(w http.ResponseWriter, r *http.Request) {
+	body, _ := io.ReadAll(r.Body)
+	rr.mu.Lock()
+	rr.requests = append(rr.requests, recordedRequest{
+		Method: r.Method,
+		Path:   r.URL.Path,
+		Query:  r.URL.RawQuery,
+		Body:   body,
+	})
+	route, ok := rr.routes[r.Method+" "+r.URL.Path]
+	rr.mu.Unlock()
+
+	w.Header().Set("Content-Type", "application/json")
+	if !ok {
+		w.WriteHeader(http.StatusNotFound)
+		_, _ = w.Write([]byte(`{"errorMessages":["Not found"]}`))
+		return
+	}
+	status := route.status
+	if status == 0 {
+		status = http.StatusOK
+	}
+	w.WriteHeader(status)
+	_, _ = w.Write([]byte(route.body))
+}
+
+// find returns the first recorded request with the given method and path.
+func (rr *recordingRouter) find(method, path string) (recordedRequest, bool) {
+	rr.mu.Lock()
+	defer rr.mu.Unlock()
+	for _, req := range rr.requests {
+		if req.Method == method && req.Path == path {
+			return req, true
+		}
+	}
+	return recordedRequest{}, false
+}
+
+// count returns the number of recorded requests with the given method and path.
+func (rr *recordingRouter) count(method, path string) int {
+	rr.mu.Lock()
+	defer rr.mu.Unlock()
+	n := 0
+	for _, req := range rr.requests {
+		if req.Method == method && req.Path == path {
+			n++
+		}
+	}
+	return n
+}
+
+// useRecordingRouter starts a mock server serving routes and returns the router.
+func useRecordingRouter(t *testing.T, routes map[string]mockRoute) *recordingRouter {
+	t.Helper()
+	rr := newRecordingRouter(routes)
+	useMockServer(t, rr.handler)
+	return rr
+}
+
+// toJSON marshals v for use as a canned response body.
+func toJSON(t *testing.T, v any) string {
+	t.Helper()
+	data, err := json.Marshal(v)
+	if err != nil {
+		t.Fatalf("json.Marshal: %v", err)
+	}
+	return string(data)
 }
