@@ -883,8 +883,10 @@ func convertCustomFieldValue(value string, field customFieldInfo, projectKey str
 		case "url":
 			return value, nil
 
-		case "textarea", "textfield":
-			return convertMarkdownToADF(value), nil
+		case "textfield":
+			// Single-line text field takes a plain string; ADF is only for
+			// textarea, which is handled before the schema type switch
+			return value, nil
 
 		default:
 			// Default: return as-is

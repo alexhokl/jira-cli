@@ -531,7 +531,7 @@ func TestConvertCustomFieldValue(t *testing.T) {
 			name:     "textarea custom type",
 			value:    "Long text content",
 			field:    customFieldInfo{schemaType: "any", custom: "com.atlassian.jira.plugin.system.customfieldtypes:textarea"},
-			expected: "Long text content",
+			expected: convertMarkdownToADF("Long text content"),
 		},
 		{
 			name:     "textfield custom type",
