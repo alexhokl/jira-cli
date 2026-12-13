@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 
@@ -92,7 +93,7 @@ func runUpdateCustomFieldValue(cmd *cobra.Command, _ []string) error {
 
 	// Find the option in any context and update it
 	var updated bool
-	var lastErr error
+	var errs []error
 
 	for _, context := range contexts {
 		contextId, err := parseContextId(context.GetId())
@@ -103,7 +104,7 @@ func runUpdateCustomFieldValue(cmd *cobra.Command, _ []string) error {
 		// Get options for this context
 		options, err := getOptionsForContext(client, ctx, fieldId, contextId)
 		if err != nil {
-			lastErr = err
+			errs = append(errs, fmt.Errorf("context %q: %w", context.GetName(), err))
 			continue
 		}
 
@@ -141,7 +142,7 @@ func runUpdateCustomFieldValue(cmd *cobra.Command, _ []string) error {
 			if resp != nil && resp.StatusCode == 403 {
 				return fmt.Errorf("permission denied: this operation requires Jira administrator permissions")
 			}
-			lastErr = wrapAPIError(fmt.Errorf("failed to update option: %w", err))
+			errs = append(errs, fmt.Errorf("context %q: %w", context.GetName(), wrapAPIError(fmt.Errorf("failed to update option: %w", err))))
 			continue
 		}
 
@@ -166,8 +167,8 @@ func runUpdateCustomFieldValue(cmd *cobra.Command, _ []string) error {
 	}
 
 	if !updated {
-		if lastErr != nil {
-			return lastErr
+		if len(errs) > 0 {
+			return errors.Join(errs...)
 		}
 		return fmt.Errorf("option %q not found in any context of custom field %q",
 			updateCustomFieldValueOpts.oldValue,

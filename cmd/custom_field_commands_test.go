@@ -635,6 +635,24 @@ func TestRunUpdateCustomFieldValue(t *testing.T) {
 			delete(r, "GET /rest/api/3/field/customfield_1/context/300/option")
 		}, "Alpha", "404"},
 	}
+	t.Run("reports the error of every failed context", func(t *testing.T) {
+		routes := customFieldValueRoutes()
+		delete(routes, "GET /rest/api/3/field/customfield_1/context/100/option")
+		delete(routes, "GET /rest/api/3/field/customfield_1/context/200/option")
+		useRecordingRouter(t, routes)
+		updateCustomFieldValueOpts = updateCustomFieldValueOptions{fieldName: "Team", oldValue: "Alpha", newValue: "New"}
+
+		_, err := captureStdout(t, func() error { return runUpdateCustomFieldValue(updateCustomFieldValueCmd, nil) })
+		if err == nil {
+			t.Fatal("expected an error")
+		}
+		for _, want := range []string{`context "Global"`, `context "Project ctx"`} {
+			if !strings.Contains(err.Error(), want) {
+				t.Errorf("expected %s in error, got %v", want, err)
+			}
+		}
+	})
+
 	for _, tt := range errorCases {
 		t.Run(tt.name, func(t *testing.T) {
 			routes := customFieldValueRoutes()
