@@ -388,3 +388,43 @@ func gifBytes(t *testing.T) []byte {
 	}
 	return buf.Bytes()
 }
+
+func TestConvertMarkdownToADF_IndentedTopLevelList(t *testing.T) {
+	tests := []struct {
+		name     string
+		markdown string
+		want     string
+	}{
+		{
+			name:     "tab-indented bullet list with nested item",
+			markdown: "\t- a\n\t- b\n\t\t- c",
+			want: `[{"content":[` +
+				`{"content":[{"content":[{"text":"a","type":"text"}],"type":"paragraph"}],"type":"listItem"},` +
+				`{"content":[{"content":[{"text":"b","type":"text"}],"type":"paragraph"},` +
+				`{"content":[{"content":[{"content":[{"text":"c","type":"text"}],"type":"paragraph"}],"type":"listItem"}],"type":"bulletList"}],"type":"listItem"}` +
+				`],"type":"bulletList"}]`,
+		},
+		{
+			name:     "tab-indented ordered list",
+			markdown: "\t1. one",
+			want:     `[{"content":[{"content":[{"content":[{"text":"one","type":"text"}],"type":"paragraph"}],"type":"listItem"}],"type":"orderedList"}]`,
+		},
+		{
+			name:     "space-indented bullet list",
+			markdown: "  * star",
+			want:     `[{"content":[{"content":[{"content":[{"text":"star","type":"text"}],"type":"paragraph"}],"type":"listItem"}],"type":"bulletList"}]`,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			data, err := json.Marshal(convertMarkdownToADF(tt.markdown)["content"])
+			if err != nil {
+				t.Fatalf("marshal: %v", err)
+			}
+			if string(data) != tt.want {
+				t.Errorf("got  %s\nwant %s", data, tt.want)
+			}
+		})
+	}
+}

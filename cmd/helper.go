@@ -548,8 +548,9 @@ func convertMarkdownToADF(markdown string) map[string]any {
 			continue
 		}
 
-		// Check for unordered list
-		if strings.HasPrefix(line, "- ") || strings.HasPrefix(line, "* ") {
+		// Check for unordered list (the first item may be indented)
+		listLine := strings.TrimLeft(line, " \t")
+		if strings.HasPrefix(listLine, "- ") || strings.HasPrefix(listLine, "* ") {
 			listItems, newIndex := parseList(lines, i, false)
 			content = append(content, map[string]any{
 				"type":    "bulletList",
@@ -560,7 +561,7 @@ func convertMarkdownToADF(markdown string) map[string]any {
 		}
 
 		// Check for ordered list
-		if isOrderedListItem(line) {
+		if isOrderedListItem(listLine) {
 			listItems, newIndex := parseList(lines, i, true)
 			content = append(content, map[string]any{
 				"type":    "orderedList",
