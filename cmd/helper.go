@@ -328,11 +328,9 @@ func lookupSprintByName(projectKey string, sprintName string) (int, error) {
 
 	// Search for the sprint in all boards
 	var matchingSprints []sprintInfo
-	var searchedBoardIds []int64
 
 	for _, board := range boards {
 		boardId := board.GetId()
-		searchedBoardIds = append(searchedBoardIds, boardId)
 
 		sprints, err := getSprintsForBoard(client, ctx, boardId)
 		if err != nil {
@@ -813,12 +811,13 @@ func isOrderedListItem(line string) bool {
 func getListIndent(line string) int {
 	indent := 0
 	for _, c := range line {
-		if c == ' ' {
+		switch c {
+		case ' ':
 			indent++
-		} else if c == '\t' {
+		case '\t':
 			indent += 2
-		} else {
-			break
+		default:
+			return indent / 2
 		}
 	}
 	return indent / 2

@@ -334,7 +334,7 @@ func convertBlockWithImages(block any, result *strings.Builder, depth int, attMa
 				panelType = pt
 			}
 		}
-		result.WriteString(fmt.Sprintf("> **%s**\n", strings.ToUpper(panelType)))
+		fmt.Fprintf(result, "> **%s**\n", strings.ToUpper(panelType))
 		if content, ok := blockMap["content"].([]any); ok {
 			for _, item := range content {
 				result.WriteString("> ")
@@ -346,7 +346,7 @@ func convertBlockWithImages(block any, result *strings.Builder, depth int, attMa
 		attrs, _ := blockMap["attrs"].(map[string]any)
 		title, _ := attrs["title"].(string)
 		if title != "" {
-			result.WriteString(fmt.Sprintf("**%s**\n", title))
+			fmt.Fprintf(result, "**%s**\n", title)
 		}
 		if contentList, ok := blockMap["content"].([]any); ok {
 			var inner strings.Builder
@@ -392,7 +392,7 @@ func displayMediaElement(mediaMap map[string]any, result *strings.Builder, attMa
 	info, found := attMaps.byFilename[alt]
 	if !found || !isImageMimeType(info.mimeType) {
 		// Not an image or not found, just print placeholder
-		result.WriteString(fmt.Sprintf("![%s](media)\n", alt))
+		fmt.Fprintf(result, "![%s](media)\n", alt)
 		return
 	}
 
@@ -405,7 +405,7 @@ func displayMediaElement(mediaMap map[string]any, result *strings.Builder, attMa
 	// Fetch and display the image
 	if err := fetchAndDisplayImage(info.content); err != nil {
 		// Failed to display image, print placeholder
-		result.WriteString(fmt.Sprintf("![%s](media) (failed to load)\n", alt))
+		fmt.Fprintf(result, "![%s](media) (failed to load)\n", alt)
 	} else {
 		// Print the image URL below the rendered image
 		fmt.Printf("%s\n", info.content)
@@ -463,7 +463,7 @@ func convertListItemsWithImages(blockMap map[string]any, result *strings.Builder
 
 		// Write list marker
 		if ordered {
-			result.WriteString(fmt.Sprintf("%s%d. ", indent, i+1))
+			fmt.Fprintf(result, "%s%d. ", indent, i+1)
 		} else {
 			result.WriteString(indent + "- ")
 		}
@@ -478,22 +478,23 @@ func convertListItemsWithImages(blockMap map[string]any, result *strings.Builder
 
 				contentType, _ := contentMap["type"].(string)
 
-				if contentType == "paragraph" {
+				switch contentType {
+				case "paragraph":
 					convertInlineContent(contentMap, result)
 					if j == 0 {
 						result.WriteString("\n")
 					}
-				} else if contentType == "bulletList" {
+				case "bulletList":
 					if !strings.HasSuffix(result.String(), "\n") {
 						result.WriteString("\n")
 					}
 					convertListItemsWithImages(contentMap, result, depth+1, false, attMaps)
-				} else if contentType == "orderedList" {
+				case "orderedList":
 					if !strings.HasSuffix(result.String(), "\n") {
 						result.WriteString("\n")
 					}
 					convertListItemsWithImages(contentMap, result, depth+1, true, attMaps)
-				} else if contentType == "mediaSingle" || contentType == "mediaGroup" {
+				case "mediaSingle", "mediaGroup":
 					result.WriteString("\n")
 					convertBlockWithImages(contentMap, result, depth+1, attMaps)
 				}

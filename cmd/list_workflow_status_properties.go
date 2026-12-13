@@ -99,7 +99,7 @@ func runListWorkflowStatusProperties(_ *cobra.Command, _ []string) error {
 
 	// Sort by status name, then by key
 	sort.Slice(properties, func(i, j int) bool {
-		if strings.ToLower(properties[i].StatusName) != strings.ToLower(properties[j].StatusName) {
+		if !strings.EqualFold(properties[i].StatusName, properties[j].StatusName) {
 			return strings.ToLower(properties[i].StatusName) < strings.ToLower(properties[j].StatusName)
 		}
 		return strings.ToLower(properties[i].Key) < strings.ToLower(properties[j].Key)

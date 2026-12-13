@@ -492,7 +492,7 @@ func printIssues(issues []swagger.IssueBean) {
 		}
 
 		// Format output: KEY [Type] Summary (Status) - Assignee <- Reporter [Priority]
-		output := fmt.Sprintf("%s", yellow(key))
+		output := yellow(key)
 		if issueType != "" {
 			output += fmt.Sprintf(" [%s]", magenta(issueType))
 		}

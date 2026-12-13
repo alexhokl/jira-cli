@@ -614,7 +614,7 @@ func convertBlockToMarkdown(block any, result *strings.Builder, depth int) {
 					if mediaMap["type"] == "media" {
 						if attrs, ok := mediaMap["attrs"].(map[string]any); ok {
 							if alt, ok := attrs["alt"].(string); ok && alt != "" {
-								result.WriteString(fmt.Sprintf("![%s](media)\n", alt))
+								fmt.Fprintf(result, "![%s](media)\n", alt)
 							} else {
 								result.WriteString("![media](media)\n")
 							}
@@ -631,7 +631,7 @@ func convertBlockToMarkdown(block any, result *strings.Builder, depth int) {
 				panelType = pt
 			}
 		}
-		result.WriteString(fmt.Sprintf("> **%s**\n", strings.ToUpper(panelType)))
+		fmt.Fprintf(result, "> **%s**\n", strings.ToUpper(panelType))
 		if content, ok := blockMap["content"].([]any); ok {
 			for _, item := range content {
 				result.WriteString("> ")
@@ -643,7 +643,7 @@ func convertBlockToMarkdown(block any, result *strings.Builder, depth int) {
 		attrs, _ := blockMap["attrs"].(map[string]any)
 		title, _ := attrs["title"].(string)
 		if title != "" {
-			result.WriteString(fmt.Sprintf("**%s**\n", title))
+			fmt.Fprintf(result, "**%s**\n", title)
 		}
 		if contentList, ok := blockMap["content"].([]any); ok {
 			var inner strings.Builder
@@ -795,7 +795,7 @@ func convertListItems(blockMap map[string]any, result *strings.Builder, depth in
 
 		// Write list marker
 		if ordered {
-			result.WriteString(fmt.Sprintf("%s%d. ", indent, i+1))
+			fmt.Fprintf(result, "%s%d. ", indent, i+1)
 		} else {
 			result.WriteString(indent + "- ")
 		}
@@ -810,17 +810,18 @@ func convertListItems(blockMap map[string]any, result *strings.Builder, depth in
 
 				contentType, _ := contentMap["type"].(string)
 
-				if contentType == "paragraph" {
+				switch contentType {
+				case "paragraph":
 					convertInlineContent(contentMap, result)
 					if j == 0 {
 						result.WriteString("\n")
 					}
-				} else if contentType == "bulletList" {
+				case "bulletList":
 					if !strings.HasSuffix(result.String(), "\n") {
 						result.WriteString("\n")
 					}
 					convertListItems(contentMap, result, depth+1, false)
-				} else if contentType == "orderedList" {
+				case "orderedList":
 					if !strings.HasSuffix(result.String(), "\n") {
 						result.WriteString("\n")
 					}

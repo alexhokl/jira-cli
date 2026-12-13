@@ -467,9 +467,10 @@ func TestSprintsAPI_LargeDataset(t *testing.T) {
 		sprints := make([]map[string]interface{}, 100)
 		for i := 0; i < 100; i++ {
 			state := "closed"
-			if i == 98 {
+			switch i {
+			case 98:
 				state = "active"
-			} else if i == 99 {
+			case 99:
 				state = "future"
 			}
 			sprints[i] = buildSprint(i+1, fmt.Sprintf("Sprint %d", i+1), state, "", "")

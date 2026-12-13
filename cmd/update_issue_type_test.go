@@ -152,14 +152,14 @@ func TestResolveIssueTypeId_ApiError(t *testing.T) {
 func TestResolveIssueTypeId_ProjectScopedLookup(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-		switch {
-		case r.URL.Path == "/rest/api/3/project/PROJ":
+		switch r.URL.Path {
+		case "/rest/api/3/project/PROJ":
 			_, _ = w.Write([]byte(`{"key":"PROJ","name":"Project","id":"10000"}`))
-		case r.URL.Path == "/rest/api/3/issuetype/project":
+		case "/rest/api/3/issuetype/project":
 			_, _ = w.Write([]byte(buildIssueTypesResponseForTest([]map[string]interface{}{
 				{"id": "10010", "name": "Task", "subtask": false},
 			})))
-		case r.URL.Path == "/rest/api/3/issuetype":
+		case "/rest/api/3/issuetype":
 			_, _ = w.Write([]byte(buildIssueTypesResponseForTest([]map[string]interface{}{
 				{"id": "99999", "name": "Task", "subtask": false},
 			})))
