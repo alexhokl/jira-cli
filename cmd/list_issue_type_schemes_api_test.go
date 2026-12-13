@@ -45,7 +45,7 @@ func TestIssueTypeSchemesAPI_SinglePage(t *testing.T) {
 		if strings.Contains(r.URL.Path, "/issuetypescheme") {
 			if strings.Contains(r.URL.Path, "/project") {
 				// Get scheme for projects - return empty
-				w.Write([]byte(buildIssueTypeSchemesResponse([]map[string]interface{}{}, true, 0, 50, 0)))
+				_, _ = w.Write([]byte(buildIssueTypeSchemesResponse([]map[string]interface{}{}, true, 0, 50, 0)))
 			} else {
 				// Get all schemes
 				schemes := []map[string]interface{}{
@@ -53,11 +53,11 @@ func TestIssueTypeSchemesAPI_SinglePage(t *testing.T) {
 					buildIssueTypeScheme("10001", "Scrum Issue Type Scheme", "Scheme for Scrum projects", false),
 					buildIssueTypeScheme("10002", "Kanban Issue Type Scheme", "Scheme for Kanban projects", false),
 				}
-				w.Write([]byte(buildIssueTypeSchemesResponse(schemes, true, 0, 50, 3)))
+				_, _ = w.Write([]byte(buildIssueTypeSchemesResponse(schemes, true, 0, 50, 3)))
 			}
 		} else if strings.Contains(r.URL.Path, "/project") {
 			// Get all projects - return empty
-			w.Write([]byte("[]"))
+			_, _ = w.Write([]byte("[]"))
 		}
 	}))
 	defer server.Close()
@@ -84,7 +84,7 @@ func TestIssueTypeSchemesAPI_Pagination(t *testing.T) {
 		w.WriteHeader(http.StatusOK)
 
 		if !strings.Contains(r.URL.Path, "/issuetypescheme") {
-			w.Write([]byte("[]"))
+			_, _ = w.Write([]byte("[]"))
 			return
 		}
 
@@ -96,12 +96,12 @@ func TestIssueTypeSchemesAPI_Pagination(t *testing.T) {
 				buildIssueTypeScheme("10000", "Scheme 1", "First scheme", true),
 				buildIssueTypeScheme("10001", "Scheme 2", "Second scheme", false),
 			}
-			w.Write([]byte(buildIssueTypeSchemesResponse(schemes, false, 0, 2, 3)))
+			_, _ = w.Write([]byte(buildIssueTypeSchemesResponse(schemes, false, 0, 2, 3)))
 		} else {
 			schemes := []map[string]interface{}{
 				buildIssueTypeScheme("10002", "Scheme 3", "Third scheme", false),
 			}
-			w.Write([]byte(buildIssueTypeSchemesResponse(schemes, true, 2, 2, 3)))
+			_, _ = w.Write([]byte(buildIssueTypeSchemesResponse(schemes, true, 2, 2, 3)))
 		}
 	}))
 	defer server.Close()
@@ -132,7 +132,7 @@ func TestIssueTypeSchemesAPI_EmptyResponse(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
-		w.Write([]byte(buildIssueTypeSchemesResponse([]map[string]interface{}{}, true, 0, 50, 0)))
+		_, _ = w.Write([]byte(buildIssueTypeSchemesResponse([]map[string]interface{}{}, true, 0, 50, 0)))
 	}))
 	defer server.Close()
 
@@ -158,7 +158,7 @@ func TestIssueTypeSchemesAPI_WithOrderBy(t *testing.T) {
 
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
-		w.Write([]byte(buildIssueTypeSchemesResponse([]map[string]interface{}{}, true, 0, 50, 0)))
+		_, _ = w.Write([]byte(buildIssueTypeSchemesResponse([]map[string]interface{}{}, true, 0, 50, 0)))
 	}))
 	defer server.Close()
 
@@ -179,7 +179,7 @@ func TestIssueTypeSchemesAPI_Unauthorized(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusUnauthorized)
-		w.Write([]byte(buildErrorResponse("Unauthorized", http.StatusUnauthorized)))
+		_, _ = w.Write([]byte(buildErrorResponse("Unauthorized", http.StatusUnauthorized)))
 	}))
 	defer server.Close()
 
@@ -196,7 +196,7 @@ func TestIssueTypeSchemesAPI_Forbidden(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusForbidden)
-		w.Write([]byte(buildErrorResponse("Requires Administer Jira permission", http.StatusForbidden)))
+		_, _ = w.Write([]byte(buildErrorResponse("Requires Administer Jira permission", http.StatusForbidden)))
 	}))
 	defer server.Close()
 
@@ -213,7 +213,7 @@ func TestIssueTypeSchemesAPI_ServerError(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusInternalServerError)
-		w.Write([]byte(buildErrorResponse("Internal server error", http.StatusInternalServerError)))
+		_, _ = w.Write([]byte(buildErrorResponse("Internal server error", http.StatusInternalServerError)))
 	}))
 	defer server.Close()
 
@@ -235,7 +235,7 @@ func TestIssueTypeSchemesAPI_DefaultScheme(t *testing.T) {
 			buildIssueTypeScheme("10001", "Custom Scheme 1", "Custom scheme", false),
 			buildIssueTypeScheme("10002", "Custom Scheme 2", "Another custom scheme", false),
 		}
-		w.Write([]byte(buildIssueTypeSchemesResponse(schemes, true, 0, 50, 3)))
+		_, _ = w.Write([]byte(buildIssueTypeSchemesResponse(schemes, true, 0, 50, 3)))
 	}))
 	defer server.Close()
 
@@ -273,7 +273,7 @@ func TestIssueTypeSchemesAPI_LargeDataset(t *testing.T) {
 				isDefault,
 			)
 		}
-		w.Write([]byte(buildIssueTypeSchemesResponse(schemes, true, 0, 50, 50)))
+		_, _ = w.Write([]byte(buildIssueTypeSchemesResponse(schemes, true, 0, 50, 50)))
 	}))
 	defer server.Close()
 

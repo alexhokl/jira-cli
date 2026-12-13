@@ -54,7 +54,7 @@ func TestPrintJSON(t *testing.T) {
 
 			printErr := printJSON(tt.input)
 
-			w.Close()
+			_ = w.Close()
 			os.Stdout = origStdout
 
 			if printErr != nil {
@@ -63,7 +63,7 @@ func TestPrintJSON(t *testing.T) {
 
 			buf := make([]byte, 4096)
 			n, _ := r.Read(buf)
-			r.Close()
+			_ = r.Close()
 			output := buf[:n]
 
 			// Verify the output is valid JSON

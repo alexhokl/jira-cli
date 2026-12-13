@@ -79,7 +79,7 @@ func TestFetchIssueIsSubtask(t *testing.T) {
 						statusCode = http.StatusNotFound
 					}
 					w.WriteHeader(statusCode)
-					w.Write([]byte(tt.response))
+					_, _ = w.Write([]byte(tt.response))
 					return
 				}
 				w.WriteHeader(http.StatusNotFound)
@@ -116,7 +116,7 @@ func TestRunUpdateIssue_ParentNone_SubtaskWithoutType(t *testing.T) {
 		w.Header().Set("Content-Type", "application/json")
 		switch {
 		case r.Method == http.MethodGet && r.URL.Path == "/rest/api/3/issue/PROJ-123":
-			w.Write([]byte(buildIssueResponseForSubtaskTest(true, true)))
+			_, _ = w.Write([]byte(buildIssueResponseForSubtaskTest(true, true)))
 		case r.Method == http.MethodPut && r.URL.Path == "/rest/api/3/issue/PROJ-123":
 			putCount++
 			w.WriteHeader(http.StatusNoContent)
@@ -156,7 +156,7 @@ func TestRunUpdateIssue_ParentNone_StandardIssueSinglePut(t *testing.T) {
 		w.Header().Set("Content-Type", "application/json")
 		switch {
 		case r.Method == http.MethodGet && r.URL.Path == "/rest/api/3/issue/PROJ-123":
-			w.Write([]byte(buildIssueResponseForSubtaskTest(false, true)))
+			_, _ = w.Write([]byte(buildIssueResponseForSubtaskTest(false, true)))
 		case r.Method == http.MethodPut && r.URL.Path == "/rest/api/3/issue/PROJ-123":
 			body := map[string]interface{}{}
 			if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
@@ -213,14 +213,14 @@ func TestRunUpdateIssue_ParentNone_SubtaskWithTypeTwoPuts(t *testing.T) {
 		w.Header().Set("Content-Type", "application/json")
 		switch {
 		case r.Method == http.MethodGet && r.URL.Path == "/rest/api/3/issuetype":
-			w.Write([]byte(buildIssueTypesResponseForTest([]map[string]interface{}{
+			_, _ = w.Write([]byte(buildIssueTypesResponseForTest([]map[string]interface{}{
 				{"id": "10001", "name": "Task", "subtask": false},
 				{"id": "10002", "name": "Sub-task", "subtask": true},
 			})))
 		case r.Method == http.MethodGet && r.URL.Path == "/rest/api/3/project/PROJ":
 			w.WriteHeader(http.StatusNotFound)
 		case r.Method == http.MethodGet && r.URL.Path == "/rest/api/3/issue/PROJ-123":
-			w.Write([]byte(buildIssueResponseForSubtaskTest(true, true)))
+			_, _ = w.Write([]byte(buildIssueResponseForSubtaskTest(true, true)))
 		case r.Method == http.MethodPut && r.URL.Path == "/rest/api/3/issue/PROJ-123":
 			body := map[string]interface{}{}
 			if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
@@ -297,14 +297,14 @@ func TestRunUpdateIssue_ParentNone_SubtaskWithType_TargetIsSubtask(t *testing.T)
 		w.Header().Set("Content-Type", "application/json")
 		switch {
 		case r.Method == http.MethodGet && r.URL.Path == "/rest/api/3/issuetype":
-			w.Write([]byte(buildIssueTypesResponseForTest([]map[string]interface{}{
+			_, _ = w.Write([]byte(buildIssueTypesResponseForTest([]map[string]interface{}{
 				{"id": "10001", "name": "Task", "subtask": false},
 				{"id": "10002", "name": "Sub-task", "subtask": true},
 			})))
 		case r.Method == http.MethodGet && r.URL.Path == "/rest/api/3/project/PROJ":
 			w.WriteHeader(http.StatusNotFound)
 		case r.Method == http.MethodGet && r.URL.Path == "/rest/api/3/issue/PROJ-123":
-			w.Write([]byte(buildIssueResponseForSubtaskTest(true, true)))
+			_, _ = w.Write([]byte(buildIssueResponseForSubtaskTest(true, true)))
 		default:
 			w.WriteHeader(http.StatusNotFound)
 		}
@@ -336,17 +336,17 @@ func TestRunUpdateIssue_ParentNone_TypeChangeFails(t *testing.T) {
 		w.Header().Set("Content-Type", "application/json")
 		switch {
 		case r.Method == http.MethodGet && r.URL.Path == "/rest/api/3/issuetype":
-			w.Write([]byte(buildIssueTypesResponseForTest([]map[string]interface{}{
+			_, _ = w.Write([]byte(buildIssueTypesResponseForTest([]map[string]interface{}{
 				{"id": "10001", "name": "Task", "subtask": false},
 			})))
 		case r.Method == http.MethodGet && r.URL.Path == "/rest/api/3/project/PROJ":
 			w.WriteHeader(http.StatusNotFound)
 		case r.Method == http.MethodGet && r.URL.Path == "/rest/api/3/issue/PROJ-123":
-			w.Write([]byte(buildIssueResponseForSubtaskTest(true, true)))
+			_, _ = w.Write([]byte(buildIssueResponseForSubtaskTest(true, true)))
 		case r.Method == http.MethodPut && r.URL.Path == "/rest/api/3/issue/PROJ-123":
 			putCount++
 			w.WriteHeader(http.StatusBadRequest)
-			w.Write([]byte(`{"errors":{"issuetype":"Issue type is not available in this project"}}`))
+			_, _ = w.Write([]byte(`{"errors":{"issuetype":"Issue type is not available in this project"}}`))
 		default:
 			w.WriteHeader(http.StatusNotFound)
 		}
@@ -381,13 +381,13 @@ func TestRunUpdateIssue_ParentNone_NoNotify(t *testing.T) {
 		w.Header().Set("Content-Type", "application/json")
 		switch {
 		case r.Method == http.MethodGet && r.URL.Path == "/rest/api/3/issuetype":
-			w.Write([]byte(buildIssueTypesResponseForTest([]map[string]interface{}{
+			_, _ = w.Write([]byte(buildIssueTypesResponseForTest([]map[string]interface{}{
 				{"id": "10001", "name": "Task", "subtask": false},
 			})))
 		case r.Method == http.MethodGet && r.URL.Path == "/rest/api/3/project/PROJ":
 			w.WriteHeader(http.StatusNotFound)
 		case r.Method == http.MethodGet && r.URL.Path == "/rest/api/3/issue/PROJ-123":
-			w.Write([]byte(buildIssueResponseForSubtaskTest(true, true)))
+			_, _ = w.Write([]byte(buildIssueResponseForSubtaskTest(true, true)))
 		case r.Method == http.MethodPut && r.URL.Path == "/rest/api/3/issue/PROJ-123":
 			sawNotifyQuery = append(sawNotifyQuery, r.URL.Query().Get("notifyUsers"))
 			w.WriteHeader(http.StatusNoContent)
@@ -426,7 +426,7 @@ func TestRunUpdateIssue_ParentNone_GetIssueError(t *testing.T) {
 		w.Header().Set("Content-Type", "application/json")
 		if r.Method == http.MethodGet && r.URL.Path == "/rest/api/3/issue/PROJ-123" {
 			w.WriteHeader(http.StatusInternalServerError)
-			w.Write([]byte(`{"errorMessages": ["Internal server error"]}`))
+			_, _ = w.Write([]byte(`{"errorMessages": ["Internal server error"]}`))
 			return
 		}
 		w.WriteHeader(http.StatusNotFound)
@@ -482,7 +482,7 @@ func TestResolveIssueTypeId_WrapsResolveIssueType(t *testing.T) {
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
-		w.Write([]byte(buildIssueTypesResponseForTest([]map[string]interface{}{
+		_, _ = w.Write([]byte(buildIssueTypesResponseForTest([]map[string]interface{}{
 			{"id": "10001", "name": "Task", "subtask": false},
 		})))
 	}))
@@ -518,7 +518,7 @@ func TestResolveIssueType_SubtaskFlag(t *testing.T) {
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
-		w.Write([]byte(buildIssueTypesResponseForTest([]map[string]interface{}{
+		_, _ = w.Write([]byte(buildIssueTypesResponseForTest([]map[string]interface{}{
 			{"id": "10001", "name": "Task", "subtask": false},
 			{"id": "10002", "name": "Sub-task", "subtask": true},
 		})))
@@ -552,13 +552,13 @@ func TestRunUpdateIssue_ParentNone_ConversionOnlyOutput(t *testing.T) {
 		w.Header().Set("Content-Type", "application/json")
 		switch {
 		case r.Method == http.MethodGet && r.URL.Path == "/rest/api/3/issuetype":
-			w.Write([]byte(buildIssueTypesResponseForTest([]map[string]interface{}{
+			_, _ = w.Write([]byte(buildIssueTypesResponseForTest([]map[string]interface{}{
 				{"id": "10001", "name": "Task", "subtask": false},
 			})))
 		case r.Method == http.MethodGet && r.URL.Path == "/rest/api/3/project/PROJ":
 			w.WriteHeader(http.StatusNotFound)
 		case r.Method == http.MethodGet && r.URL.Path == "/rest/api/3/issue/PROJ-123":
-			w.Write([]byte(buildIssueResponseForSubtaskTest(true, true)))
+			_, _ = w.Write([]byte(buildIssueResponseForSubtaskTest(true, true)))
 		case r.Method == http.MethodPut && r.URL.Path == "/rest/api/3/issue/PROJ-123":
 			w.WriteHeader(http.StatusNoContent)
 		default:
@@ -589,7 +589,7 @@ func TestRunUpdateIssue_ParentSetOnSubtaskStillWorks(t *testing.T) {
 		w.Header().Set("Content-Type", "application/json")
 		switch {
 		case r.Method == http.MethodGet && r.URL.Path == "/rest/api/3/issue/PROJ-123":
-			w.Write([]byte(buildIssueResponseForSubtaskTest(true, true)))
+			_, _ = w.Write([]byte(buildIssueResponseForSubtaskTest(true, true)))
 		case r.Method == http.MethodPut && r.URL.Path == "/rest/api/3/issue/PROJ-123":
 			if err := json.NewDecoder(r.Body).Decode(&putBody); err != nil {
 				t.Errorf("failed to decode request body: %v", err)
@@ -631,10 +631,10 @@ func TestRunUpdateIssue_ParentNone_IssueTypeError(t *testing.T) {
 		w.Header().Set("Content-Type", "application/json")
 		switch {
 		case r.Method == http.MethodGet && r.URL.Path == "/rest/api/3/issue/PROJ-123":
-			w.Write([]byte(buildIssueResponseForSubtaskTest(true, true)))
+			_, _ = w.Write([]byte(buildIssueResponseForSubtaskTest(true, true)))
 		case r.Method == http.MethodGet && r.URL.Path == "/rest/api/3/issuetype":
 			w.WriteHeader(http.StatusInternalServerError)
-			w.Write([]byte(`{"errorMessages": ["boom"]}`))
+			_, _ = w.Write([]byte(`{"errorMessages": ["boom"]}`))
 		default:
 			w.WriteHeader(http.StatusNotFound)
 		}

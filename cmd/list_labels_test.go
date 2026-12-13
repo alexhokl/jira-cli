@@ -23,7 +23,7 @@ func TestRunListLabels_SinglePage(t *testing.T) {
 			1000, // maxResults
 			3,    // total
 		)
-		w.Write([]byte(response))
+		_, _ = w.Write([]byte(response))
 	}))
 	defer server.Close()
 
@@ -91,7 +91,7 @@ func TestRunListLabels_MultiplePagesWithPagination(t *testing.T) {
 			)
 		}
 		requestCount++
-		w.Write([]byte(response))
+		_, _ = w.Write([]byte(response))
 	}))
 	defer server.Close()
 
@@ -142,7 +142,7 @@ func TestRunListLabels_EmptyResponse(t *testing.T) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
 		response := buildLabelsResponse([]string{}, true, 0, 1000, 0)
-		w.Write([]byte(response))
+		_, _ = w.Write([]byte(response))
 	}))
 	defer server.Close()
 
@@ -168,7 +168,7 @@ func TestRunListLabels_APIError(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusUnauthorized)
-		w.Write([]byte(buildErrorResponse("Authentication required", http.StatusUnauthorized)))
+		_, _ = w.Write([]byte(buildErrorResponse("Authentication required", http.StatusUnauthorized)))
 	}))
 	defer server.Close()
 
@@ -212,7 +212,7 @@ func TestRunListLabels_MaxResultsLimit(t *testing.T) {
 			)
 		}
 		requestCount++
-		w.Write([]byte(response))
+		_, _ = w.Write([]byte(response))
 	}))
 	defer server.Close()
 
@@ -258,7 +258,7 @@ func TestRunListLabels_ServerError(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusInternalServerError)
-		w.Write([]byte(buildErrorResponse("Internal server error", http.StatusInternalServerError)))
+		_, _ = w.Write([]byte(buildErrorResponse("Internal server error", http.StatusInternalServerError)))
 	}))
 	defer server.Close()
 
@@ -299,7 +299,7 @@ func TestRunListLabels_LargeDataset(t *testing.T) {
 		isLast := end >= totalLabels
 		response := buildLabelsResponse(labels, isLast, int64(start), int32(pageSize), int64(totalLabels))
 		currentPage++
-		w.Write([]byte(response))
+		_, _ = w.Write([]byte(response))
 	}))
 	defer server.Close()
 
@@ -359,7 +359,7 @@ func TestRunListLabels_RequestVerification(t *testing.T) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
 		response := buildLabelsResponse([]string{"test"}, true, 0, 100, 1)
-		w.Write([]byte(response))
+		_, _ = w.Write([]byte(response))
 	}))
 	defer server.Close()
 

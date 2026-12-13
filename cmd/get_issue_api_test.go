@@ -18,7 +18,7 @@ func TestGetIssueAPI_SingleIssue(t *testing.T) {
 
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
-		w.Write([]byte(buildIssueResponse("PROJ-123", "Test Issue Summary", "In Progress", "High", "Bug")))
+		_, _ = w.Write([]byte(buildIssueResponse("PROJ-123", "Test Issue Summary", "In Progress", "High", "Bug")))
 	}))
 	defer server.Close()
 
@@ -46,7 +46,7 @@ func TestGetIssueAPI_NotFound(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusNotFound)
-		w.Write([]byte(buildErrorResponse("Issue not found", http.StatusNotFound)))
+		_, _ = w.Write([]byte(buildErrorResponse("Issue not found", http.StatusNotFound)))
 	}))
 	defer server.Close()
 
@@ -63,7 +63,7 @@ func TestGetIssueAPI_Unauthorized(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusUnauthorized)
-		w.Write([]byte(buildErrorResponse("Authentication required", http.StatusUnauthorized)))
+		_, _ = w.Write([]byte(buildErrorResponse("Authentication required", http.StatusUnauthorized)))
 	}))
 	defer server.Close()
 
@@ -96,7 +96,7 @@ func TestGetIssueAPI_WithCustomFields(t *testing.T) {
 			},
 		}
 		data, _ := json.Marshal(issue)
-		w.Write(data)
+		_, _ = w.Write(data)
 	}))
 	defer server.Close()
 
@@ -141,7 +141,7 @@ func TestGetIssueAPI_WithLinkedIssues(t *testing.T) {
 			},
 		}
 		data, _ := json.Marshal(issue)
-		w.Write(data)
+		_, _ = w.Write(data)
 	}))
 	defer server.Close()
 
@@ -196,7 +196,7 @@ func TestGetIssueAPI_WithSubtasks(t *testing.T) {
 			},
 		}
 		data, _ := json.Marshal(issue)
-		w.Write(data)
+		_, _ = w.Write(data)
 	}))
 	defer server.Close()
 
@@ -246,7 +246,7 @@ func TestGetIssueAPI_WithDescription(t *testing.T) {
 			},
 		}
 		data, _ := json.Marshal(issue)
-		w.Write(data)
+		_, _ = w.Write(data)
 	}))
 	defer server.Close()
 
@@ -286,7 +286,7 @@ func TestGetIssueAPI_WithAssigneeAndReporter(t *testing.T) {
 			},
 		}
 		data, _ := json.Marshal(issue)
-		w.Write(data)
+		_, _ = w.Write(data)
 	}))
 	defer server.Close()
 
@@ -324,7 +324,7 @@ func TestGetIssueAPI_WithLabels(t *testing.T) {
 			},
 		}
 		data, _ := json.Marshal(issue)
-		w.Write(data)
+		_, _ = w.Write(data)
 	}))
 	defer server.Close()
 

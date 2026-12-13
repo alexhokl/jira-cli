@@ -24,7 +24,7 @@ func TestListBoardsAPI_SinglePage(t *testing.T) {
 			buildBoard(3, "Simple Board", "simple", "TEST"),
 		}
 		response := buildBoardsResponse(boards, true, 0, 50)
-		w.Write([]byte(response))
+		_, _ = w.Write([]byte(response))
 	}))
 	defer server.Close()
 
@@ -73,7 +73,7 @@ func TestListBoardsAPI_WithFilters(t *testing.T) {
 			buildBoard(1, "Sprint Board", "scrum", "PROJ"),
 		}
 		response := buildBoardsResponse(boards, true, 0, 50)
-		w.Write([]byte(response))
+		_, _ = w.Write([]byte(response))
 	}))
 	defer server.Close()
 
@@ -108,7 +108,7 @@ func TestFilterBoardsByType(t *testing.T) {
 			buildBoard(4, "Simple Board", "simple", "TEST"),
 		}
 		response := buildBoardsResponse(boards, true, 0, 50)
-		w.Write([]byte(response))
+		_, _ = w.Write([]byte(response))
 	}))
 	defer server.Close()
 
@@ -163,7 +163,7 @@ func TestListBoardsAPI_EmptyResponse(t *testing.T) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
 		response := buildBoardsResponse([]map[string]interface{}{}, true, 0, 50)
-		w.Write([]byte(response))
+		_, _ = w.Write([]byte(response))
 	}))
 	defer server.Close()
 
@@ -202,7 +202,7 @@ func TestListBoardsAPI_Pagination(t *testing.T) {
 			response = buildBoardsResponse(boards, true, 2, 2)
 		}
 		requestCount++
-		w.Write([]byte(response))
+		_, _ = w.Write([]byte(response))
 	}))
 	defer server.Close()
 
@@ -243,7 +243,7 @@ func TestListBoardsAPI_Unauthorized(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusUnauthorized)
-		w.Write([]byte(buildErrorResponse("Authentication required", http.StatusUnauthorized)))
+		_, _ = w.Write([]byte(buildErrorResponse("Authentication required", http.StatusUnauthorized)))
 	}))
 	defer server.Close()
 
@@ -260,7 +260,7 @@ func TestListBoardsAPI_ServerError(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusInternalServerError)
-		w.Write([]byte(buildErrorResponse("Internal server error", http.StatusInternalServerError)))
+		_, _ = w.Write([]byte(buildErrorResponse("Internal server error", http.StatusInternalServerError)))
 	}))
 	defer server.Close()
 
@@ -291,7 +291,7 @@ func TestListBoardsAPI_WithLocation(t *testing.T) {
 			},
 		}
 		response := buildBoardsResponse(boards, true, 0, 50)
-		w.Write([]byte(response))
+		_, _ = w.Write([]byte(response))
 	}))
 	defer server.Close()
 
@@ -336,7 +336,7 @@ func TestListBoardsAPI_OrderByName(t *testing.T) {
 			buildBoard(3, "Gamma Board", "simple", "TEST"),
 		}
 		response := buildBoardsResponse(boards, true, 0, 50)
-		w.Write([]byte(response))
+		_, _ = w.Write([]byte(response))
 	}))
 	defer server.Close()
 

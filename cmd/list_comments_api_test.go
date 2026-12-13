@@ -24,7 +24,7 @@ func TestListCommentsAPI_SinglePage(t *testing.T) {
 			buildComment("2", "Second comment", "Jane Smith", "2024-01-16T14:45:00.000+0000"),
 		}
 		response := buildCommentsResponse(comments, 0, 50, 2)
-		w.Write([]byte(response))
+		_, _ = w.Write([]byte(response))
 	}))
 	defer server.Close()
 
@@ -47,7 +47,7 @@ func TestListCommentsAPI_EmptyResponse(t *testing.T) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
 		response := buildCommentsResponse([]map[string]interface{}{}, 0, 50, 0)
-		w.Write([]byte(response))
+		_, _ = w.Write([]byte(response))
 	}))
 	defer server.Close()
 
@@ -69,7 +69,7 @@ func TestListCommentsAPI_NotFound(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusNotFound)
-		w.Write([]byte(buildErrorResponse("Issue not found", http.StatusNotFound)))
+		_, _ = w.Write([]byte(buildErrorResponse("Issue not found", http.StatusNotFound)))
 	}))
 	defer server.Close()
 
@@ -86,7 +86,7 @@ func TestListCommentsAPI_Unauthorized(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusUnauthorized)
-		w.Write([]byte(buildErrorResponse("Authentication required", http.StatusUnauthorized)))
+		_, _ = w.Write([]byte(buildErrorResponse("Authentication required", http.StatusUnauthorized)))
 	}))
 	defer server.Close()
 
@@ -135,7 +135,7 @@ func TestListCommentsAPI_WithADFBody(t *testing.T) {
 			"total":      1,
 		}
 		data, _ := json.Marshal(response)
-		w.Write(data)
+		_, _ = w.Write(data)
 	}))
 	defer server.Close()
 
@@ -182,7 +182,7 @@ func TestListCommentsAPI_MultiplePages(t *testing.T) {
 			response = buildCommentsResponse(comments, 2, 2, 4)
 		}
 		requestCount++
-		w.Write([]byte(response))
+		_, _ = w.Write([]byte(response))
 	}))
 	defer server.Close()
 
@@ -209,7 +209,7 @@ func TestListCommentsAPI_ServerError(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusInternalServerError)
-		w.Write([]byte(buildErrorResponse("Internal server error", http.StatusInternalServerError)))
+		_, _ = w.Write([]byte(buildErrorResponse("Internal server error", http.StatusInternalServerError)))
 	}))
 	defer server.Close()
 

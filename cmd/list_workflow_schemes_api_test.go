@@ -47,7 +47,7 @@ func TestWorkflowSchemesAPI_SinglePage(t *testing.T) {
 		if strings.Contains(r.URL.Path, "/workflowscheme") {
 			if strings.Contains(r.URL.Path, "/project") {
 				// Get scheme for projects - return empty
-				w.Write([]byte(buildWorkflowSchemesResponse([]map[string]interface{}{}, true, 0, 50, 0)))
+				_, _ = w.Write([]byte(buildWorkflowSchemesResponse([]map[string]interface{}{}, true, 0, 50, 0)))
 			} else {
 				// Get all schemes
 				schemes := []map[string]interface{}{
@@ -55,11 +55,11 @@ func TestWorkflowSchemesAPI_SinglePage(t *testing.T) {
 					buildWorkflowScheme(10001, "Scrum Workflow Scheme", "Scheme for Scrum", "Scrum Workflow", false),
 					buildWorkflowScheme(10002, "Kanban Workflow Scheme", "Scheme for Kanban", "Kanban Workflow", false),
 				}
-				w.Write([]byte(buildWorkflowSchemesResponse(schemes, true, 0, 50, 3)))
+				_, _ = w.Write([]byte(buildWorkflowSchemesResponse(schemes, true, 0, 50, 3)))
 			}
 		} else if strings.Contains(r.URL.Path, "/project") {
 			// Get all projects - return empty
-			w.Write([]byte("[]"))
+			_, _ = w.Write([]byte("[]"))
 		}
 	}))
 	defer server.Close()
@@ -86,7 +86,7 @@ func TestWorkflowSchemesAPI_Pagination(t *testing.T) {
 		w.WriteHeader(http.StatusOK)
 
 		if !strings.Contains(r.URL.Path, "/workflowscheme") {
-			w.Write([]byte("[]"))
+			_, _ = w.Write([]byte("[]"))
 			return
 		}
 
@@ -98,12 +98,12 @@ func TestWorkflowSchemesAPI_Pagination(t *testing.T) {
 				buildWorkflowScheme(10000, "Scheme 1", "First scheme", "jira", false),
 				buildWorkflowScheme(10001, "Scheme 2", "Second scheme", "Custom Workflow", false),
 			}
-			w.Write([]byte(buildWorkflowSchemesResponse(schemes, false, 0, 2, 3)))
+			_, _ = w.Write([]byte(buildWorkflowSchemesResponse(schemes, false, 0, 2, 3)))
 		} else {
 			schemes := []map[string]interface{}{
 				buildWorkflowScheme(10002, "Scheme 3", "Third scheme", "Another Workflow", false),
 			}
-			w.Write([]byte(buildWorkflowSchemesResponse(schemes, true, 2, 2, 3)))
+			_, _ = w.Write([]byte(buildWorkflowSchemesResponse(schemes, true, 2, 2, 3)))
 		}
 	}))
 	defer server.Close()
@@ -134,7 +134,7 @@ func TestWorkflowSchemesAPI_EmptyResponse(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
-		w.Write([]byte(buildWorkflowSchemesResponse([]map[string]interface{}{}, true, 0, 50, 0)))
+		_, _ = w.Write([]byte(buildWorkflowSchemesResponse([]map[string]interface{}{}, true, 0, 50, 0)))
 	}))
 	defer server.Close()
 
@@ -157,7 +157,7 @@ func TestWorkflowSchemesAPI_Unauthorized(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusUnauthorized)
-		w.Write([]byte(buildErrorResponse("Unauthorized", http.StatusUnauthorized)))
+		_, _ = w.Write([]byte(buildErrorResponse("Unauthorized", http.StatusUnauthorized)))
 	}))
 	defer server.Close()
 
@@ -174,7 +174,7 @@ func TestWorkflowSchemesAPI_Forbidden(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusForbidden)
-		w.Write([]byte(buildErrorResponse("Requires Administer Jira permission", http.StatusForbidden)))
+		_, _ = w.Write([]byte(buildErrorResponse("Requires Administer Jira permission", http.StatusForbidden)))
 	}))
 	defer server.Close()
 
@@ -191,7 +191,7 @@ func TestWorkflowSchemesAPI_ServerError(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusInternalServerError)
-		w.Write([]byte(buildErrorResponse("Internal server error", http.StatusInternalServerError)))
+		_, _ = w.Write([]byte(buildErrorResponse("Internal server error", http.StatusInternalServerError)))
 	}))
 	defer server.Close()
 
@@ -212,7 +212,7 @@ func TestWorkflowSchemesAPI_WithDraftScheme(t *testing.T) {
 			buildWorkflowScheme(10000, "Active Scheme", "Active scheme", "jira", false),
 			buildWorkflowScheme(10001, "Draft Scheme", "Draft scheme", "Custom Workflow", true),
 		}
-		w.Write([]byte(buildWorkflowSchemesResponse(schemes, true, 0, 50, 2)))
+		_, _ = w.Write([]byte(buildWorkflowSchemesResponse(schemes, true, 0, 50, 2)))
 	}))
 	defer server.Close()
 
@@ -249,7 +249,7 @@ func TestWorkflowSchemesAPI_VerifyFieldValues(t *testing.T) {
 				"self":            "https://test.atlassian.net/rest/api/3/workflowscheme/10000",
 			},
 		}
-		w.Write([]byte(buildWorkflowSchemesResponse(schemes, true, 0, 50, 1)))
+		_, _ = w.Write([]byte(buildWorkflowSchemesResponse(schemes, true, 0, 50, 1)))
 	}))
 	defer server.Close()
 
@@ -295,7 +295,7 @@ func TestWorkflowSchemesAPI_LargeDataset(t *testing.T) {
 				draft,
 			)
 		}
-		w.Write([]byte(buildWorkflowSchemesResponse(schemes, true, 0, 50, 50)))
+		_, _ = w.Write([]byte(buildWorkflowSchemesResponse(schemes, true, 0, 50, 50)))
 	}))
 	defer server.Close()
 

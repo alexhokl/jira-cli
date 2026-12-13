@@ -29,7 +29,7 @@ func TestResolveIssueTypeId_ByName(t *testing.T) {
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
-		w.Write([]byte(buildIssueTypesResponseForTest([]map[string]interface{}{
+		_, _ = w.Write([]byte(buildIssueTypesResponseForTest([]map[string]interface{}{
 			{"id": "10001", "name": "Task", "subtask": false},
 			{"id": "10002", "name": "Sub-task", "subtask": true},
 		})))
@@ -55,7 +55,7 @@ func TestResolveIssueTypeId_ByNameCaseInsensitive(t *testing.T) {
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
-		w.Write([]byte(buildIssueTypesResponseForTest([]map[string]interface{}{
+		_, _ = w.Write([]byte(buildIssueTypesResponseForTest([]map[string]interface{}{
 			{"id": "10001", "name": "Task", "subtask": false},
 			{"id": "10002", "name": "Bug", "subtask": false},
 		})))
@@ -81,7 +81,7 @@ func TestResolveIssueTypeId_ById(t *testing.T) {
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
-		w.Write([]byte(buildIssueTypesResponseForTest([]map[string]interface{}{
+		_, _ = w.Write([]byte(buildIssueTypesResponseForTest([]map[string]interface{}{
 			{"id": "10001", "name": "Task", "subtask": false},
 			{"id": "10002", "name": "Sub-task", "subtask": true},
 		})))
@@ -107,7 +107,7 @@ func TestResolveIssueTypeId_NotFound(t *testing.T) {
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
-		w.Write([]byte(buildIssueTypesResponseForTest([]map[string]interface{}{
+		_, _ = w.Write([]byte(buildIssueTypesResponseForTest([]map[string]interface{}{
 			{"id": "10001", "name": "Task", "subtask": false},
 			{"id": "10002", "name": "Bug", "subtask": false},
 		})))
@@ -133,7 +133,7 @@ func TestResolveIssueTypeId_ApiError(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusUnauthorized)
-		w.Write([]byte(buildErrorResponse("Authentication required", http.StatusUnauthorized)))
+		_, _ = w.Write([]byte(buildErrorResponse("Authentication required", http.StatusUnauthorized)))
 	}))
 	defer server.Close()
 
@@ -154,13 +154,13 @@ func TestResolveIssueTypeId_ProjectScopedLookup(t *testing.T) {
 		w.Header().Set("Content-Type", "application/json")
 		switch {
 		case r.URL.Path == "/rest/api/3/project/PROJ":
-			w.Write([]byte(`{"key":"PROJ","name":"Project","id":"10000"}`))
+			_, _ = w.Write([]byte(`{"key":"PROJ","name":"Project","id":"10000"}`))
 		case r.URL.Path == "/rest/api/3/issuetype/project":
-			w.Write([]byte(buildIssueTypesResponseForTest([]map[string]interface{}{
+			_, _ = w.Write([]byte(buildIssueTypesResponseForTest([]map[string]interface{}{
 				{"id": "10010", "name": "Task", "subtask": false},
 			})))
 		case r.URL.Path == "/rest/api/3/issuetype":
-			w.Write([]byte(buildIssueTypesResponseForTest([]map[string]interface{}{
+			_, _ = w.Write([]byte(buildIssueTypesResponseForTest([]map[string]interface{}{
 				{"id": "99999", "name": "Task", "subtask": false},
 			})))
 		default:

@@ -44,7 +44,7 @@ func TestUsersAPI_SinglePage(t *testing.T) {
 			buildUser("user2", "Jane Smith", "jane@example.com", "atlassian", true),
 			buildUser("user3", "Bob Wilson", "bob@example.com", "atlassian", false),
 		}
-		w.Write([]byte(buildUsersResponse(users)))
+		_, _ = w.Write([]byte(buildUsersResponse(users)))
 	}))
 	defer server.Close()
 
@@ -77,12 +77,12 @@ func TestUsersAPI_Pagination(t *testing.T) {
 				buildUser("user1", "John Doe", "john@example.com", "atlassian", true),
 				buildUser("user2", "Jane Smith", "jane@example.com", "atlassian", true),
 			}
-			w.Write([]byte(buildUsersResponse(users)))
+			_, _ = w.Write([]byte(buildUsersResponse(users)))
 		} else {
 			users := []map[string]interface{}{
 				buildUser("user3", "Bob Wilson", "bob@example.com", "atlassian", false),
 			}
-			w.Write([]byte(buildUsersResponse(users)))
+			_, _ = w.Write([]byte(buildUsersResponse(users)))
 		}
 	}))
 	defer server.Close()
@@ -117,7 +117,7 @@ func TestUsersAPI_EmptyResponse(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
-		w.Write([]byte(buildUsersResponse([]map[string]interface{}{})))
+		_, _ = w.Write([]byte(buildUsersResponse([]map[string]interface{}{})))
 	}))
 	defer server.Close()
 
@@ -140,7 +140,7 @@ func TestUsersAPI_Unauthorized(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusUnauthorized)
-		w.Write([]byte(buildErrorResponse("Unauthorized", http.StatusUnauthorized)))
+		_, _ = w.Write([]byte(buildErrorResponse("Unauthorized", http.StatusUnauthorized)))
 	}))
 	defer server.Close()
 
@@ -157,7 +157,7 @@ func TestUsersAPI_Forbidden(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusForbidden)
-		w.Write([]byte(buildErrorResponse("You do not have permission to browse users", http.StatusForbidden)))
+		_, _ = w.Write([]byte(buildErrorResponse("You do not have permission to browse users", http.StatusForbidden)))
 	}))
 	defer server.Close()
 
@@ -174,7 +174,7 @@ func TestUsersAPI_ServerError(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusInternalServerError)
-		w.Write([]byte(buildErrorResponse("Internal server error", http.StatusInternalServerError)))
+		_, _ = w.Write([]byte(buildErrorResponse("Internal server error", http.StatusInternalServerError)))
 	}))
 	defer server.Close()
 
@@ -196,7 +196,7 @@ func TestUsersAPI_WithDifferentAccountTypes(t *testing.T) {
 			buildUser("app1", "Service Account", "", "app", true),
 			buildUser("customer1", "Customer User", "customer@example.com", "customer", true),
 		}
-		w.Write([]byte(buildUsersResponse(users)))
+		_, _ = w.Write([]byte(buildUsersResponse(users)))
 	}))
 	defer server.Close()
 
@@ -232,7 +232,7 @@ func TestUsersAPI_VerifyRequestParameters(t *testing.T) {
 
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
-		w.Write([]byte(buildUsersResponse([]map[string]interface{}{})))
+		_, _ = w.Write([]byte(buildUsersResponse([]map[string]interface{}{})))
 	}))
 	defer server.Close()
 
@@ -272,7 +272,7 @@ func TestUsersAPI_LargeDataset(t *testing.T) {
 				active,
 			)
 		}
-		w.Write([]byte(buildUsersResponse(users)))
+		_, _ = w.Write([]byte(buildUsersResponse(users)))
 	}))
 	defer server.Close()
 
@@ -300,7 +300,7 @@ func TestUsersAPI_ActiveInactiveUsers(t *testing.T) {
 			buildUser("user2", "Active User 2", "active2@example.com", "atlassian", true),
 			buildUser("user3", "Inactive User", "inactive@example.com", "atlassian", false),
 		}
-		w.Write([]byte(buildUsersResponse(users)))
+		_, _ = w.Write([]byte(buildUsersResponse(users)))
 	}))
 	defer server.Close()
 

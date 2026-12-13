@@ -20,7 +20,7 @@ func TestGetCommentAPI_Success(t *testing.T) {
 
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
-		w.Write([]byte(buildSingleCommentResponse("10001", "Hello world", "John Doe", "2024-01-15T10:30:00.000+0000")))
+		_, _ = w.Write([]byte(buildSingleCommentResponse("10001", "Hello world", "John Doe", "2024-01-15T10:30:00.000+0000")))
 	}))
 	defer server.Close()
 
@@ -52,7 +52,7 @@ func TestGetCommentAPI_NotFound(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusNotFound)
-		w.Write([]byte(buildErrorResponse("Comment not found", http.StatusNotFound)))
+		_, _ = w.Write([]byte(buildErrorResponse("Comment not found", http.StatusNotFound)))
 	}))
 	defer server.Close()
 
@@ -69,7 +69,7 @@ func TestGetCommentAPI_IssueNotFound(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusNotFound)
-		w.Write([]byte(buildErrorResponse("Issue not found", http.StatusNotFound)))
+		_, _ = w.Write([]byte(buildErrorResponse("Issue not found", http.StatusNotFound)))
 	}))
 	defer server.Close()
 
@@ -86,7 +86,7 @@ func TestGetCommentAPI_Unauthorized(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusUnauthorized)
-		w.Write([]byte(buildErrorResponse("Authentication required", http.StatusUnauthorized)))
+		_, _ = w.Write([]byte(buildErrorResponse("Authentication required", http.StatusUnauthorized)))
 	}))
 	defer server.Close()
 
@@ -103,7 +103,7 @@ func TestGetCommentAPI_ServerError(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusInternalServerError)
-		w.Write([]byte(buildErrorResponse("Internal server error", http.StatusInternalServerError)))
+		_, _ = w.Write([]byte(buildErrorResponse("Internal server error", http.StatusInternalServerError)))
 	}))
 	defer server.Close()
 
@@ -156,7 +156,7 @@ func TestGetCommentAPI_WithADFBody(t *testing.T) {
 			"created": "2024-01-15T10:30:00.000+00:00",
 		}
 		data, _ := json.Marshal(response)
-		w.Write(data)
+		_, _ = w.Write(data)
 	}))
 	defer server.Close()
 
@@ -192,7 +192,7 @@ func TestGetCommentAPI_AuthorFallbackToEmail(t *testing.T) {
 			"created": "2024-01-15T10:30:00.000+00:00",
 		}
 		data, _ := json.Marshal(response)
-		w.Write(data)
+		_, _ = w.Write(data)
 	}))
 	defer server.Close()
 
@@ -227,7 +227,7 @@ func TestGetCommentAPI_AuthorFallbackToAccountId(t *testing.T) {
 			"created": "2024-01-15T10:30:00.000+00:00",
 		}
 		data, _ := json.Marshal(response)
-		w.Write(data)
+		_, _ = w.Write(data)
 	}))
 	defer server.Close()
 

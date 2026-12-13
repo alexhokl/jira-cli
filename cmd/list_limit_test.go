@@ -87,13 +87,13 @@ func TestListBoardsLimit_StopsPaginationEarly(t *testing.T) {
 				buildBoard(2, "Board B", "kanban", "PROJ"),
 				buildBoard(3, "Board C", "scrum", "TEST"),
 			}
-			w.Write([]byte(buildBoardsResponse(boards, false, 0, 3)))
+			_, _ = w.Write([]byte(buildBoardsResponse(boards, false, 0, 3)))
 		} else {
 			// This page should never be fetched when limit=2
 			boards := []map[string]interface{}{
 				buildBoard(4, "Board D", "simple", "TEST"),
 			}
-			w.Write([]byte(buildBoardsResponse(boards, true, 3, 3)))
+			_, _ = w.Write([]byte(buildBoardsResponse(boards, true, 3, 3)))
 		}
 	}))
 	defer server.Close()
@@ -148,12 +148,12 @@ func TestListBoardsLimit_ZeroMeansAll(t *testing.T) {
 				buildBoard(1, "Board A", "scrum", "PROJ"),
 				buildBoard(2, "Board B", "kanban", "PROJ"),
 			}
-			w.Write([]byte(buildBoardsResponse(boards, false, 0, 2)))
+			_, _ = w.Write([]byte(buildBoardsResponse(boards, false, 0, 2)))
 		} else {
 			boards := []map[string]interface{}{
 				buildBoard(3, "Board C", "simple", "TEST"),
 			}
-			w.Write([]byte(buildBoardsResponse(boards, true, 2, 2)))
+			_, _ = w.Write([]byte(buildBoardsResponse(boards, true, 2, 2)))
 		}
 	}))
 	defer server.Close()
@@ -213,13 +213,13 @@ func TestListProjectsLimit_StopsPaginationEarly(t *testing.T) {
 				buildProject("P2", "Project Two", "software"),
 				buildProject("P3", "Project Three", "business"),
 			}
-			w.Write([]byte(buildProjectsResponse(projects, false, 0, 3, 5)))
+			_, _ = w.Write([]byte(buildProjectsResponse(projects, false, 0, 3, 5)))
 		} else {
 			projects := []map[string]interface{}{
 				buildProject("P4", "Project Four", "software"),
 				buildProject("P5", "Project Five", "business"),
 			}
-			w.Write([]byte(buildProjectsResponse(projects, true, 3, 3, 5)))
+			_, _ = w.Write([]byte(buildProjectsResponse(projects, true, 3, 3, 5)))
 		}
 	}))
 	defer server.Close()
@@ -274,12 +274,12 @@ func TestListProjectsLimit_ZeroMeansAll(t *testing.T) {
 				buildProject("P1", "Project One", "software"),
 				buildProject("P2", "Project Two", "software"),
 			}
-			w.Write([]byte(buildProjectsResponse(projects, false, 0, 2, 3)))
+			_, _ = w.Write([]byte(buildProjectsResponse(projects, false, 0, 2, 3)))
 		} else {
 			projects := []map[string]interface{}{
 				buildProject("P3", "Project Three", "business"),
 			}
-			w.Write([]byte(buildProjectsResponse(projects, true, 2, 2, 3)))
+			_, _ = w.Write([]byte(buildProjectsResponse(projects, true, 2, 2, 3)))
 		}
 	}))
 	defer server.Close()
@@ -340,12 +340,12 @@ func TestListSprintsLimit_StopsPaginationEarly(t *testing.T) {
 				buildSprint(2, "Sprint 2", "future", "", ""),
 				buildSprint(3, "Sprint 3", "closed", "", ""),
 			}
-			w.Write([]byte(buildSprintsResponse(sprints, false, 0, 3)))
+			_, _ = w.Write([]byte(buildSprintsResponse(sprints, false, 0, 3)))
 		} else {
 			sprints := []map[string]interface{}{
 				buildSprint(4, "Sprint 4", "closed", "", ""),
 			}
-			w.Write([]byte(buildSprintsResponse(sprints, true, 3, 3)))
+			_, _ = w.Write([]byte(buildSprintsResponse(sprints, true, 3, 3)))
 		}
 	}))
 	defer server.Close()
@@ -365,7 +365,7 @@ func TestListSprintsLimit_StopsPaginationEarly(t *testing.T) {
 		}
 
 		body, err := io.ReadAll(resp.Body)
-		resp.Body.Close()
+		_ = resp.Body.Close()
 		if err != nil {
 			t.Fatalf("unexpected error reading body: %v", err)
 		}
@@ -414,12 +414,12 @@ func TestListSprintsLimit_ZeroMeansAll(t *testing.T) {
 				buildSprint(1, "Sprint 1", "active", "", ""),
 				buildSprint(2, "Sprint 2", "future", "", ""),
 			}
-			w.Write([]byte(buildSprintsResponse(sprints, false, 0, 2)))
+			_, _ = w.Write([]byte(buildSprintsResponse(sprints, false, 0, 2)))
 		} else {
 			sprints := []map[string]interface{}{
 				buildSprint(3, "Sprint 3", "closed", "", ""),
 			}
-			w.Write([]byte(buildSprintsResponse(sprints, true, 2, 2)))
+			_, _ = w.Write([]byte(buildSprintsResponse(sprints, true, 2, 2)))
 		}
 	}))
 	defer server.Close()
@@ -439,7 +439,7 @@ func TestListSprintsLimit_ZeroMeansAll(t *testing.T) {
 		}
 
 		body, err := io.ReadAll(resp.Body)
-		resp.Body.Close()
+		_ = resp.Body.Close()
 		if err != nil {
 			t.Fatalf("unexpected error reading body: %v", err)
 		}
@@ -493,13 +493,13 @@ func TestListStatusLimit_StopsPaginationEarly(t *testing.T) {
 				buildStatus("2", "In Progress", "IN_PROGRESS", ""),
 				buildStatus("3", "In Review", "IN_PROGRESS", ""),
 			}
-			w.Write([]byte(buildStatusesResponse(statuses, false, 0, 3, 5)))
+			_, _ = w.Write([]byte(buildStatusesResponse(statuses, false, 0, 3, 5)))
 		} else {
 			statuses := []map[string]interface{}{
 				buildStatus("4", "Done", "DONE", ""),
 				buildStatus("5", "Closed", "DONE", ""),
 			}
-			w.Write([]byte(buildStatusesResponse(statuses, true, 3, 3, 5)))
+			_, _ = w.Write([]byte(buildStatusesResponse(statuses, true, 3, 3, 5)))
 		}
 	}))
 	defer server.Close()
@@ -554,12 +554,12 @@ func TestListStatusLimit_ZeroMeansAll(t *testing.T) {
 				buildStatus("1", "To Do", "TODO", ""),
 				buildStatus("2", "In Progress", "IN_PROGRESS", ""),
 			}
-			w.Write([]byte(buildStatusesResponse(statuses, false, 0, 2, 3)))
+			_, _ = w.Write([]byte(buildStatusesResponse(statuses, false, 0, 2, 3)))
 		} else {
 			statuses := []map[string]interface{}{
 				buildStatus("3", "Done", "DONE", ""),
 			}
-			w.Write([]byte(buildStatusesResponse(statuses, true, 2, 2, 3)))
+			_, _ = w.Write([]byte(buildStatusesResponse(statuses, true, 2, 2, 3)))
 		}
 	}))
 	defer server.Close()
@@ -619,13 +619,13 @@ func TestListWorkflowsLimit_StopsPaginationEarly(t *testing.T) {
 				buildWorkflow("Workflow B", "desc B", false),
 				buildWorkflow("Workflow C", "desc C", true),
 			}
-			w.Write([]byte(buildWorkflowsResponse(wfs, false, 0, 3, 5)))
+			_, _ = w.Write([]byte(buildWorkflowsResponse(wfs, false, 0, 3, 5)))
 		} else {
 			wfs := []map[string]interface{}{
 				buildWorkflow("Workflow D", "desc D", false),
 				buildWorkflow("Workflow E", "desc E", false),
 			}
-			w.Write([]byte(buildWorkflowsResponse(wfs, true, 3, 3, 5)))
+			_, _ = w.Write([]byte(buildWorkflowsResponse(wfs, true, 3, 3, 5)))
 		}
 	}))
 	defer server.Close()
@@ -681,12 +681,12 @@ func TestListWorkflowsLimit_ZeroMeansAll(t *testing.T) {
 				buildWorkflow("Workflow A", "desc A", false),
 				buildWorkflow("Workflow B", "desc B", false),
 			}
-			w.Write([]byte(buildWorkflowsResponse(wfs, false, 0, 2, 3)))
+			_, _ = w.Write([]byte(buildWorkflowsResponse(wfs, false, 0, 2, 3)))
 		} else {
 			wfs := []map[string]interface{}{
 				buildWorkflow("Workflow C", "desc C", true),
 			}
-			w.Write([]byte(buildWorkflowsResponse(wfs, true, 2, 2, 3)))
+			_, _ = w.Write([]byte(buildWorkflowsResponse(wfs, true, 2, 2, 3)))
 		}
 	}))
 	defer server.Close()
@@ -787,11 +787,11 @@ func TestListLabelsLimit_StopsPaginationEarly(t *testing.T) {
 
 		requestCount++
 		if requestCount == 1 {
-			w.Write([]byte(buildLabelsResponse(
+			_, _ = w.Write([]byte(buildLabelsResponse(
 				[]string{"alpha", "beta", "gamma"}, false, 0, 3, 6,
 			)))
 		} else {
-			w.Write([]byte(buildLabelsResponse(
+			_, _ = w.Write([]byte(buildLabelsResponse(
 				[]string{"delta", "epsilon", "zeta"}, true, 3, 3, 6,
 			)))
 		}
@@ -856,7 +856,7 @@ func TestListUsersLimit_StopsPaginationEarly(t *testing.T) {
 			buildUser("u3", "Carol", "carol@example.com", "atlassian", true),
 		}
 		// Return a full page so the loop would continue without a limit
-		w.Write([]byte(buildUsersResponse(users)))
+		_, _ = w.Write([]byte(buildUsersResponse(users)))
 	}))
 	defer server.Close()
 
@@ -920,12 +920,12 @@ func TestListBoardsLimit_ExactPageSize(t *testing.T) {
 				buildBoard(2, "Board B", "kanban", "PROJ"),
 			}
 			// Page is NOT last — there are more pages.
-			w.Write([]byte(buildBoardsResponse(boards, false, 0, 2)))
+			_, _ = w.Write([]byte(buildBoardsResponse(boards, false, 0, 2)))
 		} else {
 			boards := []map[string]interface{}{
 				buildBoard(3, "Board C", "simple", "TEST"),
 			}
-			w.Write([]byte(buildBoardsResponse(boards, true, 2, 2)))
+			_, _ = w.Write([]byte(buildBoardsResponse(boards, true, 2, 2)))
 		}
 	}))
 	defer server.Close()
@@ -987,20 +987,20 @@ func TestListProjectsLimit_SpansMultiplePages(t *testing.T) {
 				buildProject("P1", "Project One", "software"),
 				buildProject("P2", "Project Two", "software"),
 			}
-			w.Write([]byte(buildProjectsResponse(projects, false, 0, 2, 6)))
+			_, _ = w.Write([]byte(buildProjectsResponse(projects, false, 0, 2, 6)))
 		case 2:
 			projects := []map[string]interface{}{
 				buildProject("P3", "Project Three", "business"),
 				buildProject("P4", "Project Four", "software"),
 			}
-			w.Write([]byte(buildProjectsResponse(projects, false, 2, 2, 6)))
+			_, _ = w.Write([]byte(buildProjectsResponse(projects, false, 2, 2, 6)))
 		default:
 			// Third page — should NOT be fetched when limit=3
 			projects := []map[string]interface{}{
 				buildProject("P5", "Project Five", "software"),
 				buildProject("P6", "Project Six", "business"),
 			}
-			w.Write([]byte(buildProjectsResponse(projects, true, 4, 2, 6)))
+			_, _ = w.Write([]byte(buildProjectsResponse(projects, true, 4, 2, 6)))
 		}
 	}))
 	defer server.Close()
@@ -1069,19 +1069,19 @@ func TestListStatusLimit_SpansMultiplePages(t *testing.T) {
 				buildStatus("1", "To Do", "TODO", ""),
 				buildStatus("2", "In Progress", "IN_PROGRESS", ""),
 			}
-			w.Write([]byte(buildStatusesResponse(statuses, false, 0, 2, 5)))
+			_, _ = w.Write([]byte(buildStatusesResponse(statuses, false, 0, 2, 5)))
 		case 2:
 			statuses := []map[string]interface{}{
 				buildStatus("3", "In Review", "IN_PROGRESS", ""),
 				buildStatus("4", "Done", "DONE", ""),
 			}
-			w.Write([]byte(buildStatusesResponse(statuses, false, 2, 2, 5)))
+			_, _ = w.Write([]byte(buildStatusesResponse(statuses, false, 2, 2, 5)))
 		default:
 			// Should NOT be fetched when limit=3
 			statuses := []map[string]interface{}{
 				buildStatus("5", "Closed", "DONE", ""),
 			}
-			w.Write([]byte(buildStatusesResponse(statuses, true, 4, 2, 5)))
+			_, _ = w.Write([]byte(buildStatusesResponse(statuses, true, 4, 2, 5)))
 		}
 	}))
 	defer server.Close()

@@ -103,7 +103,7 @@ func getMessageFromEditorWithContent(initialContent string) (string, error) {
 		_ = os.Remove(tmpFileName)
 		return "", fmt.Errorf("failed to write initial content: %w", err)
 	}
-	defer os.Remove(tmpFileName)
+	defer func() { _ = os.Remove(tmpFileName) }()
 	if err := tmpFile.Close(); err != nil {
 		return "", fmt.Errorf("failed to close temporary file: %w", err)
 	}

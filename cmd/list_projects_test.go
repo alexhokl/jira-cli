@@ -23,7 +23,7 @@ func TestRunListProjects_SinglePage(t *testing.T) {
 		}
 
 		response := buildProjectsResponse(projects, true, 0, 50, 3)
-		w.Write([]byte(response))
+		_, _ = w.Write([]byte(response))
 	}))
 	defer server.Close()
 
@@ -77,7 +77,7 @@ func TestRunListProjects_MultiplePagesWithPagination(t *testing.T) {
 			response = buildProjectsResponse(projects, true, 2, 2, 4)
 		}
 		requestCount++
-		w.Write([]byte(response))
+		_, _ = w.Write([]byte(response))
 	}))
 	defer server.Close()
 
@@ -128,7 +128,7 @@ func TestRunListProjects_EmptyResponse(t *testing.T) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
 		response := buildProjectsResponse([]map[string]interface{}{}, true, 0, 50, 0)
-		w.Write([]byte(response))
+		_, _ = w.Write([]byte(response))
 	}))
 	defer server.Close()
 
@@ -164,7 +164,7 @@ func TestRunListProjects_WithQueryFilter(t *testing.T) {
 			buildProject("TEST", "Test Project", "software"),
 		}
 		response := buildProjectsResponse(projects, true, 0, 50, 1)
-		w.Write([]byte(response))
+		_, _ = w.Write([]byte(response))
 	}))
 	defer server.Close()
 
@@ -207,7 +207,7 @@ func TestRunListProjects_WithOrderBy(t *testing.T) {
 			buildProject("GAMMA", "Gamma Project", "business"),
 		}
 		response := buildProjectsResponse(projects, true, 0, 50, 3)
-		w.Write([]byte(response))
+		_, _ = w.Write([]byte(response))
 	}))
 	defer server.Close()
 
@@ -258,7 +258,7 @@ func TestRunListProjects_WithQueryAndOrderBy(t *testing.T) {
 			buildProject("PROJ1", "Project One", "business"),
 		}
 		response := buildProjectsResponse(projects, true, 0, 50, 3)
-		w.Write([]byte(response))
+		_, _ = w.Write([]byte(response))
 	}))
 	defer server.Close()
 
@@ -284,7 +284,7 @@ func TestRunListProjects_APIError(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusUnauthorized)
-		w.Write([]byte(buildErrorResponse("Authentication required", http.StatusUnauthorized)))
+		_, _ = w.Write([]byte(buildErrorResponse("Authentication required", http.StatusUnauthorized)))
 	}))
 	defer server.Close()
 
@@ -302,7 +302,7 @@ func TestRunListProjects_ServerError(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusInternalServerError)
-		w.Write([]byte(buildErrorResponse("Internal server error", http.StatusInternalServerError)))
+		_, _ = w.Write([]byte(buildErrorResponse("Internal server error", http.StatusInternalServerError)))
 	}))
 	defer server.Close()
 
@@ -320,7 +320,7 @@ func TestRunListProjects_ForbiddenAccess(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusForbidden)
-		w.Write([]byte(buildErrorResponse("You do not have permission to access this resource", http.StatusForbidden)))
+		_, _ = w.Write([]byte(buildErrorResponse("You do not have permission to access this resource", http.StatusForbidden)))
 	}))
 	defer server.Close()
 
@@ -362,7 +362,7 @@ func TestRunListProjects_LargeDataset(t *testing.T) {
 		isLast := end >= totalProjects
 		response := buildProjectsResponse(projects, isLast, int64(start), int32(pageSize), int64(totalProjects))
 		currentPage++
-		w.Write([]byte(response))
+		_, _ = w.Write([]byte(response))
 	}))
 	defer server.Close()
 
@@ -413,7 +413,7 @@ func TestRunListProjects_VerifyProjectFields(t *testing.T) {
 			},
 		}
 		response := buildProjectsResponse(projects, true, 0, 50, 1)
-		w.Write([]byte(response))
+		_, _ = w.Write([]byte(response))
 	}))
 	defer server.Close()
 
@@ -464,7 +464,7 @@ func TestRunListProjects_RequestVerification(t *testing.T) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
 		response := buildProjectsResponse([]map[string]interface{}{}, true, 10, 50, 0)
-		w.Write([]byte(response))
+		_, _ = w.Write([]byte(response))
 	}))
 	defer server.Close()
 

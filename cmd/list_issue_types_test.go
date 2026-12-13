@@ -134,7 +134,7 @@ func TestIssueTypesAPI_GetAllTypes(t *testing.T) {
 			buildIssueType("10003", "Task", "A task that needs to be done", false, ""),
 			buildIssueType("10004", "Sub-task", "A sub-task of another issue", true, ""),
 		}
-		w.Write([]byte(buildIssueTypesResponse(issueTypes)))
+		_, _ = w.Write([]byte(buildIssueTypesResponse(issueTypes)))
 	}))
 	defer server.Close()
 
@@ -157,7 +157,7 @@ func TestIssueTypesAPI_EmptyResponse(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
-		w.Write([]byte(buildIssueTypesResponse([]map[string]interface{}{})))
+		_, _ = w.Write([]byte(buildIssueTypesResponse([]map[string]interface{}{})))
 	}))
 	defer server.Close()
 
@@ -185,7 +185,7 @@ func TestIssueTypesAPI_WithSubtasks(t *testing.T) {
 			buildIssueType("10002", "Sub-task", "A sub-task", true, ""),
 			buildIssueType("10003", "Technical Task", "A technical sub-task", true, ""),
 		}
-		w.Write([]byte(buildIssueTypesResponse(issueTypes)))
+		_, _ = w.Write([]byte(buildIssueTypesResponse(issueTypes)))
 	}))
 	defer server.Close()
 
@@ -217,7 +217,7 @@ func TestIssueTypesAPI_WithProjectScope(t *testing.T) {
 			buildIssueType("10002", "Project Bug", "A project-specific bug type", false, "PROJ"),
 			buildIssueType("10003", "Another Project Bug", "Another project-specific type", false, "OTHER"),
 		}
-		w.Write([]byte(buildIssueTypesResponse(issueTypes)))
+		_, _ = w.Write([]byte(buildIssueTypesResponse(issueTypes)))
 	}))
 	defer server.Close()
 
@@ -237,7 +237,7 @@ func TestIssueTypesAPI_Unauthorized(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusUnauthorized)
-		w.Write([]byte(buildErrorResponse("Unauthorized", http.StatusUnauthorized)))
+		_, _ = w.Write([]byte(buildErrorResponse("Unauthorized", http.StatusUnauthorized)))
 	}))
 	defer server.Close()
 
@@ -254,7 +254,7 @@ func TestIssueTypesAPI_ServerError(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusInternalServerError)
-		w.Write([]byte(buildErrorResponse("Internal server error", http.StatusInternalServerError)))
+		_, _ = w.Write([]byte(buildErrorResponse("Internal server error", http.StatusInternalServerError)))
 	}))
 	defer server.Close()
 
@@ -281,7 +281,7 @@ func TestIssueTypesAPI_GetTypesForProject(t *testing.T) {
 			buildIssueType("10001", "Bug", "A bug for this project", false, "PROJ"),
 			buildIssueType("10002", "Story", "A story for this project", false, "PROJ"),
 		}
-		w.Write([]byte(buildIssueTypesResponse(issueTypes)))
+		_, _ = w.Write([]byte(buildIssueTypesResponse(issueTypes)))
 	}))
 	defer server.Close()
 
@@ -320,7 +320,7 @@ func TestIssueTypesAPI_LargeDataset(t *testing.T) {
 				projectKey,
 			)
 		}
-		w.Write([]byte(buildIssueTypesResponse(issueTypes)))
+		_, _ = w.Write([]byte(buildIssueTypesResponse(issueTypes)))
 	}))
 	defer server.Close()
 
@@ -353,7 +353,7 @@ func TestIssueTypesAPI_VerifyFieldValues(t *testing.T) {
 				"iconUrl":     "https://test.atlassian.net/secure/viewavatar?size=medium&avatarId=10307&avatarType=issuetype",
 			},
 		}
-		w.Write([]byte(buildIssueTypesResponse(issueTypes)))
+		_, _ = w.Write([]byte(buildIssueTypesResponse(issueTypes)))
 	}))
 	defer server.Close()
 

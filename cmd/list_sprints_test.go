@@ -266,7 +266,7 @@ func TestSprintsAPI_SinglePage(t *testing.T) {
 			buildSprint(2, "Sprint 2", "future", "", ""),
 			buildSprint(3, "Sprint 3", "closed", "2023-12-01T00:00:00.000Z", "2023-12-14T00:00:00.000Z"),
 		}
-		w.Write([]byte(buildSprintsResponse(sprints, true, 0, 50)))
+		_, _ = w.Write([]byte(buildSprintsResponse(sprints, true, 0, 50)))
 	}))
 	defer server.Close()
 
@@ -296,12 +296,12 @@ func TestSprintsAPI_Pagination(t *testing.T) {
 				buildSprint(1, "Sprint 1", "active", "", ""),
 				buildSprint(2, "Sprint 2", "future", "", ""),
 			}
-			w.Write([]byte(buildSprintsResponse(sprints, false, 0, 2)))
+			_, _ = w.Write([]byte(buildSprintsResponse(sprints, false, 0, 2)))
 		} else {
 			sprints := []map[string]interface{}{
 				buildSprint(3, "Sprint 3", "closed", "", ""),
 			}
-			w.Write([]byte(buildSprintsResponse(sprints, true, 2, 2)))
+			_, _ = w.Write([]byte(buildSprintsResponse(sprints, true, 2, 2)))
 		}
 	}))
 	defer server.Close()
@@ -336,7 +336,7 @@ func TestSprintsAPI_EmptyResponse(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
-		w.Write([]byte(buildSprintsResponse([]map[string]interface{}{}, true, 0, 50)))
+		_, _ = w.Write([]byte(buildSprintsResponse([]map[string]interface{}{}, true, 0, 50)))
 	}))
 	defer server.Close()
 
@@ -356,7 +356,7 @@ func TestSprintsAPI_BoardNotFound(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusNotFound)
-		w.Write([]byte(`{"errorMessages": ["Board does not exist or you do not have permission to see it"]}`))
+		_, _ = w.Write([]byte(`{"errorMessages": ["Board does not exist or you do not have permission to see it"]}`))
 	}))
 	defer server.Close()
 
@@ -373,7 +373,7 @@ func TestSprintsAPI_Unauthorized(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusUnauthorized)
-		w.Write([]byte(buildErrorResponse("Unauthorized", http.StatusUnauthorized)))
+		_, _ = w.Write([]byte(buildErrorResponse("Unauthorized", http.StatusUnauthorized)))
 	}))
 	defer server.Close()
 
@@ -390,7 +390,7 @@ func TestSprintsAPI_ServerError(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusInternalServerError)
-		w.Write([]byte(buildErrorResponse("Internal server error", http.StatusInternalServerError)))
+		_, _ = w.Write([]byte(buildErrorResponse("Internal server error", http.StatusInternalServerError)))
 	}))
 	defer server.Close()
 
@@ -419,7 +419,7 @@ func TestSprintsAPI_WithDates(t *testing.T) {
 				"goal":          "Complete user authentication",
 			},
 		}
-		w.Write([]byte(buildSprintsResponse(sprints, true, 0, 50)))
+		_, _ = w.Write([]byte(buildSprintsResponse(sprints, true, 0, 50)))
 	}))
 	defer server.Close()
 
@@ -442,7 +442,7 @@ func TestSprintsAPI_VerifyRequestParameters(t *testing.T) {
 
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
-		w.Write([]byte(buildSprintsResponse([]map[string]interface{}{}, true, 0, 50)))
+		_, _ = w.Write([]byte(buildSprintsResponse([]map[string]interface{}{}, true, 0, 50)))
 	}))
 	defer server.Close()
 
@@ -474,7 +474,7 @@ func TestSprintsAPI_LargeDataset(t *testing.T) {
 			}
 			sprints[i] = buildSprint(i+1, fmt.Sprintf("Sprint %d", i+1), state, "", "")
 		}
-		w.Write([]byte(buildSprintsResponse(sprints, true, 0, 100)))
+		_, _ = w.Write([]byte(buildSprintsResponse(sprints, true, 0, 100)))
 	}))
 	defer server.Close()
 

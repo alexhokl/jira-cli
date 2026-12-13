@@ -50,7 +50,7 @@ func TestWorkflowsAPI_SinglePage(t *testing.T) {
 			buildWorkflow("Scrum Workflow", "Workflow for Scrum projects", false),
 			buildWorkflow("Kanban Workflow", "Workflow for Kanban projects", false),
 		}
-		w.Write([]byte(buildWorkflowsResponse(workflows, true, 0, 50, 3)))
+		_, _ = w.Write([]byte(buildWorkflowsResponse(workflows, true, 0, 50, 3)))
 	}))
 	defer server.Close()
 
@@ -83,12 +83,12 @@ func TestWorkflowsAPI_Pagination(t *testing.T) {
 				buildWorkflow("Workflow 1", "First workflow", true),
 				buildWorkflow("Workflow 2", "Second workflow", false),
 			}
-			w.Write([]byte(buildWorkflowsResponse(workflows, false, 0, 2, 3)))
+			_, _ = w.Write([]byte(buildWorkflowsResponse(workflows, false, 0, 2, 3)))
 		} else {
 			workflows := []map[string]interface{}{
 				buildWorkflow("Workflow 3", "Third workflow", false),
 			}
-			w.Write([]byte(buildWorkflowsResponse(workflows, true, 2, 2, 3)))
+			_, _ = w.Write([]byte(buildWorkflowsResponse(workflows, true, 2, 2, 3)))
 		}
 	}))
 	defer server.Close()
@@ -129,7 +129,7 @@ func TestWorkflowsAPI_EmptyResponse(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
-		w.Write([]byte(buildWorkflowsResponse([]map[string]interface{}{}, true, 0, 50, 0)))
+		_, _ = w.Write([]byte(buildWorkflowsResponse([]map[string]interface{}{}, true, 0, 50, 0)))
 	}))
 	defer server.Close()
 
@@ -158,7 +158,7 @@ func TestWorkflowsAPI_WithQueryFilter(t *testing.T) {
 		workflows := []map[string]interface{}{
 			buildWorkflow("Scrum Workflow", "Workflow for Scrum projects", false),
 		}
-		w.Write([]byte(buildWorkflowsResponse(workflows, true, 0, 50, 1)))
+		_, _ = w.Write([]byte(buildWorkflowsResponse(workflows, true, 0, 50, 1)))
 	}))
 	defer server.Close()
 
@@ -182,7 +182,7 @@ func TestWorkflowsAPI_WithActiveFilter(t *testing.T) {
 
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
-		w.Write([]byte(buildWorkflowsResponse([]map[string]interface{}{}, true, 0, 50, 0)))
+		_, _ = w.Write([]byte(buildWorkflowsResponse([]map[string]interface{}{}, true, 0, 50, 0)))
 	}))
 	defer server.Close()
 
@@ -206,7 +206,7 @@ func TestWorkflowsAPI_WithOrderBy(t *testing.T) {
 
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
-		w.Write([]byte(buildWorkflowsResponse([]map[string]interface{}{}, true, 0, 50, 0)))
+		_, _ = w.Write([]byte(buildWorkflowsResponse([]map[string]interface{}{}, true, 0, 50, 0)))
 	}))
 	defer server.Close()
 
@@ -227,7 +227,7 @@ func TestWorkflowsAPI_Unauthorized(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusUnauthorized)
-		w.Write([]byte(buildErrorResponse("Unauthorized", http.StatusUnauthorized)))
+		_, _ = w.Write([]byte(buildErrorResponse("Unauthorized", http.StatusUnauthorized)))
 	}))
 	defer server.Close()
 
@@ -244,7 +244,7 @@ func TestWorkflowsAPI_Forbidden(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusForbidden)
-		w.Write([]byte(buildErrorResponse("You do not have permission to view workflows", http.StatusForbidden)))
+		_, _ = w.Write([]byte(buildErrorResponse("You do not have permission to view workflows", http.StatusForbidden)))
 	}))
 	defer server.Close()
 
@@ -261,7 +261,7 @@ func TestWorkflowsAPI_ServerError(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusInternalServerError)
-		w.Write([]byte(buildErrorResponse("Internal server error", http.StatusInternalServerError)))
+		_, _ = w.Write([]byte(buildErrorResponse("Internal server error", http.StatusInternalServerError)))
 	}))
 	defer server.Close()
 
@@ -283,7 +283,7 @@ func TestWorkflowsAPI_WithLongDescription(t *testing.T) {
 		workflows := []map[string]interface{}{
 			buildWorkflow("Complex Workflow", longDesc, false),
 		}
-		w.Write([]byte(buildWorkflowsResponse(workflows, true, 0, 50, 1)))
+		_, _ = w.Write([]byte(buildWorkflowsResponse(workflows, true, 0, 50, 1)))
 	}))
 	defer server.Close()
 
@@ -307,7 +307,7 @@ func TestWorkflowsAPI_DefaultWorkflow(t *testing.T) {
 			buildWorkflow("jira", "Default Jira Workflow", true),
 			buildWorkflow("Custom Workflow", "A custom workflow", false),
 		}
-		w.Write([]byte(buildWorkflowsResponse(workflows, true, 0, 50, 2)))
+		_, _ = w.Write([]byte(buildWorkflowsResponse(workflows, true, 0, 50, 2)))
 	}))
 	defer server.Close()
 
@@ -344,7 +344,7 @@ func TestWorkflowsAPI_LargeDataset(t *testing.T) {
 				isDefault,
 			)
 		}
-		w.Write([]byte(buildWorkflowsResponse(workflows, true, 0, 50, 50)))
+		_, _ = w.Write([]byte(buildWorkflowsResponse(workflows, true, 0, 50, 50)))
 	}))
 	defer server.Close()
 

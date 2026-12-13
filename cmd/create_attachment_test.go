@@ -113,7 +113,7 @@ func TestUploadAttachments(t *testing.T) {
 				}
 				w.Header().Set("Content-Type", "application/json")
 				w.WriteHeader(tt.status)
-				w.Write([]byte(tt.response))
+				_, _ = w.Write([]byte(tt.response))
 			})
 			defer server.Close()
 

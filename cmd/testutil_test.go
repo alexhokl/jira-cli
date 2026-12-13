@@ -129,7 +129,7 @@ func mockJSONHandler(statusCode int, jsonResponse string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(statusCode)
-		w.Write([]byte(jsonResponse))
+		_, _ = w.Write([]byte(jsonResponse))
 	}
 }
 
@@ -144,7 +144,7 @@ func mockRouteHandler(routes map[string]http.HandlerFunc) http.HandlerFunc {
 		}
 		// Default 404 response
 		w.WriteHeader(http.StatusNotFound)
-		w.Write([]byte(`{"errorMessages": ["Not found"]}`))
+		_, _ = w.Write([]byte(`{"errorMessages": ["Not found"]}`))
 	}
 }
 

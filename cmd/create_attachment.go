@@ -75,9 +75,9 @@ func runCreateAttachment(_ *cobra.Command, _ []string) error {
 	}
 
 	w := tabwriter.NewWriter(os.Stdout, 0, 0, 2, ' ', 0)
-	fmt.Fprintln(w, "ID\tFILENAME\tSIZE")
+	_, _ = fmt.Fprintln(w, "ID\tFILENAME\tSIZE")
 	for _, a := range attachments {
-		fmt.Fprintf(w, "%s\t%s\t%d\n", a.GetId(), a.GetFilename(), a.GetSize())
+		_, _ = fmt.Fprintf(w, "%s\t%s\t%d\n", a.GetId(), a.GetFilename(), a.GetSize())
 	}
 	return w.Flush()
 }
@@ -122,7 +122,7 @@ func uploadAttachments(serverURL, email, apiKey, issueKey string, paths []string
 	if err != nil {
 		return nil, fmt.Errorf("failed to upload attachments: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {
@@ -154,7 +154,7 @@ func writeAttachmentPart(mw *multipart.Writer, path string) error {
 	if err != nil {
 		return err
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 
 	name := filepath.Base(path)
 	contentType := mime.TypeByExtension(filepath.Ext(name))

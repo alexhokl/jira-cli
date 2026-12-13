@@ -140,7 +140,7 @@ func getMessageFromEditor() (string, error) {
 		return "", fmt.Errorf("failed to create temporary file: %w", err)
 	}
 	tmpFileName := tmpFile.Name()
-	defer os.Remove(tmpFileName)
+	defer func() { _ = os.Remove(tmpFileName) }()
 	if err := tmpFile.Close(); err != nil {
 		return "", fmt.Errorf("failed to close temporary file: %w", err)
 	}
@@ -227,18 +227,18 @@ func (t *tableWriter) flush() {
 	// Write rows with proper padding
 	for _, row := range t.rows {
 		for i, cell := range row {
-			fmt.Fprint(t.out, cell)
+			_, _ = fmt.Fprint(t.out, cell)
 
 			// Add padding (except for last column)
 			if i < len(row)-1 {
 				visibleWidth := utf8.RuneCountInString(stripAnsi(cell))
 				padding := colWidths[i] - visibleWidth + t.padding
 				for j := 0; j < padding; j++ {
-					fmt.Fprint(t.out, string(t.padChar))
+					_, _ = fmt.Fprint(t.out, string(t.padChar))
 				}
 			}
 		}
-		fmt.Fprintln(t.out)
+		_, _ = fmt.Fprintln(t.out)
 	}
 }
 

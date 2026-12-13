@@ -24,7 +24,7 @@ func TestListStatusAPI_SinglePage(t *testing.T) {
 			buildStatus("3", "Done", "DONE", "Completed"),
 		}
 		response := buildStatusesResponse(statuses, true, 0, 50, 3)
-		w.Write([]byte(response))
+		_, _ = w.Write([]byte(response))
 	}))
 	defer server.Close()
 
@@ -65,7 +65,7 @@ func TestListStatusAPI_WithQuery(t *testing.T) {
 			buildStatus("2", "In Progress", "IN_PROGRESS", "Work in progress"),
 		}
 		response := buildStatusesResponse(statuses, true, 0, 50, 1)
-		w.Write([]byte(response))
+		_, _ = w.Write([]byte(response))
 	}))
 	defer server.Close()
 
@@ -99,7 +99,7 @@ func TestListStatusAPI_WithCategoryFilter(t *testing.T) {
 			buildStatus("4", "In Review", "IN_PROGRESS", "Under review"),
 		}
 		response := buildStatusesResponse(statuses, true, 0, 50, 2)
-		w.Write([]byte(response))
+		_, _ = w.Write([]byte(response))
 	}))
 	defer server.Close()
 
@@ -129,7 +129,7 @@ func TestListStatusAPI_EmptyResponse(t *testing.T) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
 		response := buildStatusesResponse([]map[string]interface{}{}, true, 0, 50, 0)
-		w.Write([]byte(response))
+		_, _ = w.Write([]byte(response))
 	}))
 	defer server.Close()
 
@@ -169,7 +169,7 @@ func TestListStatusAPI_Pagination(t *testing.T) {
 			response = buildStatusesResponse(statuses, true, 2, 2, 4)
 		}
 		requestCount++
-		w.Write([]byte(response))
+		_, _ = w.Write([]byte(response))
 	}))
 	defer server.Close()
 
@@ -210,7 +210,7 @@ func TestListStatusAPI_Unauthorized(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusUnauthorized)
-		w.Write([]byte(buildErrorResponse("Authentication required", http.StatusUnauthorized)))
+		_, _ = w.Write([]byte(buildErrorResponse("Authentication required", http.StatusUnauthorized)))
 	}))
 	defer server.Close()
 
@@ -227,7 +227,7 @@ func TestListStatusAPI_ServerError(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusInternalServerError)
-		w.Write([]byte(buildErrorResponse("Internal server error", http.StatusInternalServerError)))
+		_, _ = w.Write([]byte(buildErrorResponse("Internal server error", http.StatusInternalServerError)))
 	}))
 	defer server.Close()
 
@@ -260,7 +260,7 @@ func TestListStatusAPI_WithScope(t *testing.T) {
 			},
 		}
 		response := buildStatusesResponse(statuses, true, 0, 50, 1)
-		w.Write([]byte(response))
+		_, _ = w.Write([]byte(response))
 	}))
 	defer server.Close()
 

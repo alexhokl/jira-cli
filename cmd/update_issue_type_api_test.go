@@ -24,7 +24,7 @@ func TestEditIssueAPI_WithIssueType(t *testing.T) {
 			capturedBody = body
 			w.WriteHeader(http.StatusNoContent)
 		case r.Method == http.MethodGet && r.URL.Path == "/rest/api/3/issuetype":
-			w.Write([]byte(buildIssueTypesResponseForTest([]map[string]interface{}{
+			_, _ = w.Write([]byte(buildIssueTypesResponseForTest([]map[string]interface{}{
 				{"id": "10001", "name": "Task", "subtask": false},
 			})))
 		default:
@@ -78,7 +78,7 @@ func TestEditIssueAPI_IssueTypeUpdateValidation(t *testing.T) {
 		w.Header().Set("Content-Type", "application/json")
 		if r.Method == http.MethodPut {
 			w.WriteHeader(http.StatusBadRequest)
-			w.Write([]byte(`{"errors":{"issuetype":"Issue type is not available in this project"}}`))
+			_, _ = w.Write([]byte(`{"errors":{"issuetype":"Issue type is not available in this project"}}`))
 			return
 		}
 		w.WriteHeader(http.StatusNotFound)
