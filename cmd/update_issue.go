@@ -572,7 +572,6 @@ type customFieldInfo struct {
 	schemaType    string        // The schema type (e.g., "string", "number", "option", "array")
 	itemType      string        // For array types, the type of items
 	custom        string        // The custom field type URI (e.g., "com.atlassian.jira.plugin.system.customfieldtypes:select")
-	renderer      string        // The renderer type (e.g., "textarea" for ADF fields)
 	allowedValues []interface{} // The list of allowed values for option fields
 }
 

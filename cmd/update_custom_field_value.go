@@ -15,7 +15,6 @@ type updateCustomFieldValueOptions struct {
 	oldValue  string
 	newValue  string
 	enable    bool
-	enableSet bool // tracks if --enable flag was explicitly set
 }
 
 var updateCustomFieldValueOpts = updateCustomFieldValueOptions{}

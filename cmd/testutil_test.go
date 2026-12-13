@@ -15,11 +15,6 @@ import (
 	"github.com/spf13/viper"
 )
 
-// mockServerConfig holds configuration for creating mock test servers
-type mockServerConfig struct {
-	handler http.HandlerFunc
-}
-
 // newMockServer creates a new httptest.Server with the given handler
 func newMockServer(handler http.HandlerFunc) *httptest.Server {
 	return httptest.NewServer(handler)
@@ -133,32 +128,6 @@ func mockJSONHandler(statusCode int, jsonResponse string) http.HandlerFunc {
 	}
 }
 
-// mockRouteHandler creates a handler that routes requests based on path
-func mockRouteHandler(routes map[string]http.HandlerFunc) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		for path, handler := range routes {
-			if r.URL.Path == path || matchPathPattern(r.URL.Path, path) {
-				handler(w, r)
-				return
-			}
-		}
-		// Default 404 response
-		w.WriteHeader(http.StatusNotFound)
-		_, _ = w.Write([]byte(`{"errorMessages": ["Not found"]}`))
-	}
-}
-
-// matchPathPattern checks if the path matches a pattern with wildcards
-// For simple prefix matching in tests
-func matchPathPattern(path, pattern string) bool {
-	// Simple implementation: check if path starts with pattern (without trailing wildcard)
-	if len(pattern) > 0 && pattern[len(pattern)-1] == '*' {
-		prefix := pattern[:len(pattern)-1]
-		return len(path) >= len(prefix) && path[:len(prefix)] == prefix
-	}
-	return path == pattern
-}
-
 // Issue-related response builders
 
 // buildIssueResponse creates a JSON response for a single issue
@@ -187,42 +156,6 @@ func buildIssueResponse(key, summary, status, priority, issueType string) string
 	}
 	data, _ := json.Marshal(response)
 	return string(data)
-}
-
-// buildSearchIssuesResponse creates a JSON response for issue search
-func buildSearchIssuesResponse(issues []map[string]interface{}, startAt, maxResults, total int) string {
-	response := map[string]interface{}{
-		"issues":     issues,
-		"startAt":    startAt,
-		"maxResults": maxResults,
-		"total":      total,
-	}
-	data, _ := json.Marshal(response)
-	return string(data)
-}
-
-// buildIssueForSearch creates an issue object suitable for search responses
-func buildIssueForSearch(key, summary, status, priority, issueType string) map[string]interface{} {
-	return map[string]interface{}{
-		"key":  key,
-		"id":   "10001",
-		"self": "https://test.atlassian.net/rest/api/3/issue/10001",
-		"fields": map[string]interface{}{
-			"summary": summary,
-			"status": map[string]interface{}{
-				"name": status,
-				"statusCategory": map[string]interface{}{
-					"colorName": "blue-gray",
-				},
-			},
-			"priority": map[string]interface{}{
-				"name": priority,
-			},
-			"issuetype": map[string]interface{}{
-				"name": issueType,
-			},
-		},
-	}
 }
 
 // Sprint-related response builders

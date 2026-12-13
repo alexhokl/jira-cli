@@ -12,7 +12,6 @@ import (
 
 type listWorkflowsOptions struct {
 	query      string
-	isActive   *bool
 	maxResults int32
 	format     string
 }
