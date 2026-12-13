@@ -241,10 +241,9 @@ func getCustomFieldsPaginated(client *swagger.APIClient, ctx context.Context, pr
 		}
 
 		for _, field := range result.GetValues() {
-			fieldType := "unknown"
 			schemaName := ""
 			s := field.GetSchema()
-			fieldType = s.GetType()
+			fieldType := s.GetType()
 			if items := s.GetItems(); items != "" {
 				fieldType = items + "[]"
 			}
