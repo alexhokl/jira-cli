@@ -484,12 +484,12 @@ func convertListItemsWithImages(blockMap map[string]any, result *strings.Builder
 						result.WriteString("\n")
 					}
 				} else if contentType == "bulletList" {
-					if j > 0 {
+					if !strings.HasSuffix(result.String(), "\n") {
 						result.WriteString("\n")
 					}
 					convertListItemsWithImages(contentMap, result, depth+1, false, attMaps)
 				} else if contentType == "orderedList" {
-					if j > 0 {
+					if !strings.HasSuffix(result.String(), "\n") {
 						result.WriteString("\n")
 					}
 					convertListItemsWithImages(contentMap, result, depth+1, true, attMaps)

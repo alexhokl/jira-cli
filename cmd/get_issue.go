@@ -816,12 +816,12 @@ func convertListItems(blockMap map[string]any, result *strings.Builder, depth in
 						result.WriteString("\n")
 					}
 				} else if contentType == "bulletList" {
-					if j > 0 {
+					if !strings.HasSuffix(result.String(), "\n") {
 						result.WriteString("\n")
 					}
 					convertListItems(contentMap, result, depth+1, false)
 				} else if contentType == "orderedList" {
-					if j > 0 {
+					if !strings.HasSuffix(result.String(), "\n") {
 						result.WriteString("\n")
 					}
 					convertListItems(contentMap, result, depth+1, true)

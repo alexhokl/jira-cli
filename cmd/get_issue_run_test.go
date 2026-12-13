@@ -146,7 +146,7 @@ func TestRunGetIssue(t *testing.T) {
 			"**bold** and [<u>*~~`link`~~*</u>](https://example.com)\n:smile:@annhttps://card",
 			"![pic.png](media)",
 			"![media](media)",
-			"- one\n\n  - one-a\n\n  1. one-b",
+			"- one\n  - one-a\n  1. one-b\n",
 			"1. step",
 			"stray",
 			"```sh\nls\n```",
