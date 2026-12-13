@@ -397,9 +397,38 @@ func TestRunBulkUpdateCustomFieldValue(t *testing.T) {
 		if formatAny(s.edits["PROJ-1"]["fields"]) != "map[customfield_10001:map[id:501]]" {
 			t.Errorf("expected option id from allowed values, got %v", s.edits["PROJ-1"])
 		}
-		// allowed values fetched for the first issue are reused for later issues
-		if formatAny(s.edits["PROJ-2"]["fields"]) != "map[customfield_10001:map[id:501]]" {
-			t.Errorf("expected option id for second issue, got %v", s.edits["PROJ-2"])
+		// PROJ-2 has no issue type, so no allowed values are looked up for it
+		// and those of PROJ-1 must not be reused
+		if formatAny(s.edits["PROJ-2"]["fields"]) != "map[customfield_10001:map[value:Beta]]" {
+			t.Errorf("expected option value for second issue, got %v", s.edits["PROJ-2"])
+		}
+	})
+
+	t.Run("allowed values are not reused across projects", func(t *testing.T) {
+		// createmeta of OTHER is not routed, so its lookup fails
+		s := useSearchServer(t, &searchServer{
+			pages: map[string]searchPage{
+				"": {issues: []map[string]any{
+					searchIssue("PROJ-1", "First", map[string]any{"issuetype": map[string]any{"name": "Task"}}),
+					searchIssue("OTHER-1", "Other", map[string]any{"issuetype": map[string]any{"name": "Task"}}),
+				}},
+			},
+			extra: extra(t),
+		})
+		bulkUpdateCustomFieldValueOpts = bulkUpdateCustomFieldValueOptions{name: "Team", oldVal: "Alpha", newVal: "Beta"}
+
+		out, err := captureStdout(t, func() error { return runBulkUpdateCustomFieldValue(nil, nil) })
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if !strings.Contains(out, "Completed: 2 succeeded, 0 failed") {
+			t.Errorf("unexpected output:\n%s", out)
+		}
+		if formatAny(s.edits["PROJ-1"]["fields"]) != "map[customfield_10001:map[id:501]]" {
+			t.Errorf("expected option id for PROJ-1, got %v", s.edits["PROJ-1"])
+		}
+		if formatAny(s.edits["OTHER-1"]["fields"]) != "map[customfield_10001:map[value:Beta]]" {
+			t.Errorf("expected option value for OTHER-1, got %v", s.edits["OTHER-1"])
 		}
 	})
 

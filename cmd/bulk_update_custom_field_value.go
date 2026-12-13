@@ -192,16 +192,19 @@ func runBulkUpdateCustomFieldValue(_ *cobra.Command, _ []string) error {
 		// Extract project key from issue key
 		projectKey := extractProjectKeyFromIssueKey(key)
 
-		// Enrich field info with allowed values for option-type fields
+		// Allowed values depend on the project and issue type, so look them
+		// up per issue rather than reusing those of an earlier issue
+		issueFieldInfo := fieldInfo
+		issueFieldInfo.allowedValues = nil
 		if issueTypeName != "" && found {
-			enrichFieldInfoWithAllowedValues(client, ctx, &fieldInfo, projectKey, issueTypeName)
+			enrichFieldInfoWithAllowedValues(client, ctx, &issueFieldInfo, projectKey, issueTypeName)
 		}
 
 		// Convert the new value to the appropriate format for the field type
 		var convertedValue interface{}
 		if found {
 			var err error
-			convertedValue, err = convertCustomFieldValue(newValue, fieldInfo, projectKey)
+			convertedValue, err = convertCustomFieldValue(newValue, issueFieldInfo, projectKey)
 			if err != nil {
 				fmt.Printf("  %s %s - %s\n", yellow(key), summary, color.RedString("FAILED: %v", err))
 				failCount++
