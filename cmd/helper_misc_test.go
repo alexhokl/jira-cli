@@ -160,6 +160,123 @@ func TestParseInlineMarkdownEdgeCases(t *testing.T) {
 	}
 }
 
+func TestParseInlineMarkdownOrder(t *testing.T) {
+	code := func(s string) string { return `{"marks":[{"type":"code"}],"text":"` + s + `","type":"text"}` }
+	link := func(s, u string) string {
+		return `{"marks":[{"attrs":{"href":"` + u + `"},"type":"link"}],"text":"` + s + `","type":"text"}`
+	}
+	plain := func(s string) string { return `{"text":"` + s + `","type":"text"}` }
+	em := func(s string) string { return `{"marks":[{"type":"em"}],"text":"` + s + `","type":"text"}` }
+
+	tests := []struct {
+		name string
+		in   string
+		want []string
+	}{
+		{"link before code", "[l](u) and `c`", []string{link("l", "u"), plain(" and "), code("c")}},
+		{"code before link", "`c` and [l](u)", []string{code("c"), plain(" and "), link("l", "u")}},
+		{"links between code spans", "`a` [l1](u1), [l2](u2) (note) `b`.", []string{code("a"), plain(" "), link("l1", "u1"), plain(", "), link("l2", "u2"), plain(" (note) "), code("b"), plain(".")}},
+		{"formatting before a link followed by code", "*e* [l](u) `c`", []string{em("e"), plain(" "), link("l", "u"), plain(" "), code("c")}},
+		{"link inside code stays code", "`[l](u)`", []string{code("[l](u)")}},
+		{"code inside link text stays text", "[a `b`](u)", []string{link("a `b`", "u")}},
+		{"bracket before the link", "see [note] and [l](u)", []string{plain("see [note] and "), link("l", "u")}},
+		{"nested bracket", "[a [l](u)", []string{plain("[a "), link("l", "u")}},
+		{"balanced parentheses in url", "[w](https://e.org/A_(b)) end", []string{link("w", "https://e.org/A_(b)"), plain(" end")}},
+		{"unclosed url keeps later link", "[a](x [l](u)", []string{plain("[a](x "), link("l", "u")}},
+		{"empty link text", "[](u) x", []string{plain("[](u) x")}},
+		{"empty url", "[l]() x", []string{plain("[l]() x")}},
+		{"empty code span", "a `` b", []string{plain("a `` b")}},
+		{"unclosed backtick keeps link", "`a [l](u)", []string{plain("`a "), link("l", "u")}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			data, err := json.Marshal(parseInlineMarkdown(tt.in))
+			if err != nil {
+				t.Fatalf("marshal: %v", err)
+			}
+			want := "[" + strings.Join(tt.want, ",") + "]"
+			if string(data) != want {
+				t.Errorf("parseInlineMarkdown(%q)\n got %s\nwant %s", tt.in, data, want)
+			}
+		})
+	}
+}
+
+func TestParseFormattedTextOrderAndSpacing(t *testing.T) {
+	mark := func(m, s string) string { return `{"marks":[{"type":"` + m + `"}],"text":"` + s + `","type":"text"}` }
+	plain := func(s string) string { return `{"text":"` + s + `","type":"text"}` }
+
+	tests := []struct {
+		name string
+		in   string
+		want []string
+	}{
+		{"italic before bold", "*a* and **b**", []string{mark("em", "a"), plain(" and "), mark("strong", "b")}},
+		{"strike before bold", "~~a~~ **b**", []string{mark("strike", "a"), plain(" "), mark("strong", "b")}},
+		{"italic before strike", "*a* ~~b~~", []string{mark("em", "a"), plain(" "), mark("strike", "b")}},
+		{"spaced asterisks stay plain", "a * b * c", []string{plain("a * b * c")}},
+		{"space after opening", "** a** x", []string{plain("** a** x")}},
+		{"space before closing", "~~a ~~ x", []string{plain("~~a ~~ x")}},
+		{"failed bold then italic", "**a *b*", []string{plain("**a "), mark("em", "b")}},
+		{"empty bold", "**** x", []string{plain("**** x")}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			data, err := json.Marshal(parseFormattedText(tt.in))
+			if err != nil {
+				t.Fatalf("marshal: %v", err)
+			}
+			want := "[" + strings.Join(tt.want, ",") + "]"
+			if string(data) != want {
+				t.Errorf("parseFormattedText(%q)\n got %s\nwant %s", tt.in, data, want)
+			}
+		})
+	}
+}
+
+// A list item from a real Jira field: before the fix, every link in it was
+// left as plain text because a code span followed it.
+func TestConvertMarkdownToADF_LinksBeforeCode(t *testing.T) {
+	doc := convertMarkdownToADF("- PR 21c: [web #9400](https://b.org/web/9400), [main #15168](https://b.org/main/15168) (`apply_ingress()` drops the annotation) removed `cert-manager.io/cluster-issuer`.")
+
+	data, err := json.Marshal(doc)
+	if err != nil {
+		t.Fatalf("marshal: %v", err)
+	}
+	got := string(data)
+	for _, want := range []string{
+		`{"marks":[{"attrs":{"href":"https://b.org/web/9400"},"type":"link"}],"text":"web #9400","type":"text"}`,
+		`{"marks":[{"attrs":{"href":"https://b.org/main/15168"},"type":"link"}],"text":"main #15168","type":"text"}`,
+		`{"marks":[{"type":"code"}],"text":"apply_ingress()","type":"text"}`,
+		`{"marks":[{"type":"code"}],"text":"cert-manager.io/cluster-issuer","type":"text"}`,
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("expected %s in ADF:\n%s", want, got)
+		}
+	}
+	if strings.Contains(got, "](https://") {
+		t.Errorf("link syntax left as text:\n%s", got)
+	}
+}
+
+func TestFindClosingParen(t *testing.T) {
+	tests := []struct {
+		in    string
+		start int
+		want  int
+	}{
+		{"(abc)", 1, 4},
+		{"(a(b)c)", 1, 6},
+		{"(a(b", 1, -1},
+		{"()", 1, 1},
+	}
+	for _, tt := range tests {
+		if got := findClosingParen(tt.in, tt.start); got != tt.want {
+			t.Errorf("findClosingParen(%q, %d) = %d, want %d", tt.in, tt.start, got, tt.want)
+		}
+	}
+}
+
 func TestListHelpers(t *testing.T) {
 	ordered := map[string]bool{"1. a": true, "12. b": true, "1.a": false, ". a": false, "a. b": false, "1.": false}
 	for in, want := range ordered {

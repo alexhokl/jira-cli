@@ -625,6 +625,8 @@ func convertMarkdownToADF(markdown string) map[string]any {
 }
 
 // parseInlineMarkdown parses inline markdown formatting (bold, italic, code, links, etc.)
+// Inline code and links are handled in the order they appear, whichever comes
+// first; the text between them is parsed for bold, italic and strikethrough.
 func parseInlineMarkdown(text string) []map[string]any {
 	if text == "" {
 		return nil
@@ -634,67 +636,119 @@ func parseInlineMarkdown(text string) []map[string]any {
 	remaining := text
 
 	for len(remaining) > 0 {
-		// Check for inline code
-		if idx := strings.Index(remaining, "`"); idx != -1 {
-			endIdx := strings.Index(remaining[idx+1:], "`")
-			if endIdx != -1 {
-				// Add text before code
-				if idx > 0 {
-					result = append(result, parseFormattedText(remaining[:idx])...)
-				}
-				// Add code
-				codeText := remaining[idx+1 : idx+1+endIdx]
-				result = append(result, map[string]any{
-					"type": "text",
-					"text": codeText,
-					"marks": []map[string]any{
-						{"type": "code"},
-					},
-				})
-				remaining = remaining[idx+1+endIdx+1:]
-				continue
-			}
-		}
+		codeStart, codeEnd := findCodeSpan(remaining)
+		linkStart, linkEnd, linkText, linkURL := findLink(remaining)
 
-		// Check for links [text](url)
-		if idx := strings.Index(remaining, "["); idx != -1 {
-			endBracket := strings.Index(remaining[idx:], "](")
-			if endBracket != -1 {
-				endParen := strings.Index(remaining[idx+endBracket+2:], ")")
-				if endParen != -1 {
-					// Add text before link
-					if idx > 0 {
-						result = append(result, parseFormattedText(remaining[:idx])...)
-					}
-					linkText := remaining[idx+1 : idx+endBracket]
-					linkURL := remaining[idx+endBracket+2 : idx+endBracket+2+endParen]
-					result = append(result, map[string]any{
-						"type": "text",
-						"text": linkText,
-						"marks": []map[string]any{
-							{
-								"type": "link",
-								"attrs": map[string]any{
-									"href": linkURL,
-								},
-							},
+		switch {
+		case codeStart != -1 && (linkStart == -1 || codeStart < linkStart):
+			result = append(result, parseFormattedText(remaining[:codeStart])...)
+			result = append(result, map[string]any{
+				"type": "text",
+				"text": remaining[codeStart+1 : codeEnd-1],
+				"marks": []map[string]any{
+					{"type": "code"},
+				},
+			})
+			remaining = remaining[codeEnd:]
+		case linkStart != -1:
+			result = append(result, parseFormattedText(remaining[:linkStart])...)
+			result = append(result, map[string]any{
+				"type": "text",
+				"text": linkText,
+				"marks": []map[string]any{
+					{
+						"type": "link",
+						"attrs": map[string]any{
+							"href": linkURL,
 						},
-					})
-					remaining = remaining[idx+endBracket+2+endParen+1:]
-					continue
-				}
-			}
+					},
+				},
+			})
+			remaining = remaining[linkEnd:]
+		default:
+			result = append(result, parseFormattedText(remaining)...)
+			remaining = ""
 		}
-
-		// No more special inline elements, parse the rest for bold/italic
-		result = append(result, parseFormattedText(remaining)...)
-		break
 	}
 
 	return result
 }
 
-// parseFormattedText parses bold and italic formatting
+// findCodeSpan returns the start and end (exclusive) of the first inline code
+// span `code` in text, or -1, -1 if there is none. Two backticks with nothing
+// between them are not code, as ADF text nodes cannot be empty.
+func findCodeSpan(text string) (int, int) {
+	start := strings.Index(text, "`")
+	if start == -1 {
+		return -1, -1
+	}
+	length := strings.Index(text[start+1:], "`")
+	if length <= 0 {
+		return -1, -1
+	}
+	return start, start + 1 + length + 1
+}
+
+// findLink returns the start and end (exclusive) of the first link
+// [text](url) in text, with its text and URL, or -1 values if there is none.
+// A "[" that does not start a link is skipped, and parentheses inside the URL
+// are kept when they are balanced.
+func findLink(text string) (int, int, string, string) {
+	offset := 0
+	for {
+		open := strings.Index(text[offset:], "[")
+		if open == -1 {
+			return -1, -1, "", ""
+		}
+		open += offset
+
+		closeBracket := strings.IndexAny(text[open+1:], "[]")
+		if closeBracket == -1 {
+			return -1, -1, "", ""
+		}
+		closeBracket += open + 1
+		if text[closeBracket] == '[' {
+			// Nested "[": the link, if any, starts there.
+			offset = closeBracket
+			continue
+		}
+
+		linkText := text[open+1 : closeBracket]
+		if closeBracket+1 >= len(text) || text[closeBracket+1] != '(' || linkText == "" {
+			offset = closeBracket + 1
+			continue
+		}
+
+		urlStart := closeBracket + 2
+		urlEnd := findClosingParen(text, urlStart)
+		if urlEnd == -1 || urlEnd == urlStart {
+			offset = closeBracket + 1
+			continue
+		}
+		return open, urlEnd + 1, linkText, text[urlStart:urlEnd]
+	}
+}
+
+// findClosingParen returns the index of the ")" that closes a "(" just before
+// start, skipping balanced pairs, or -1 if it is not closed.
+func findClosingParen(text string, start int) int {
+	depth := 0
+	for i := start; i < len(text); i++ {
+		switch text[i] {
+		case '(':
+			depth++
+		case ')':
+			if depth == 0 {
+				return i
+			}
+			depth--
+		}
+	}
+	return -1
+}
+
+// parseFormattedText parses bold, italic and strikethrough formatting,
+// handling whichever starts first.
 func parseFormattedText(text string) []map[string]any {
 	if text == "" {
 		return nil
@@ -704,93 +758,70 @@ func parseFormattedText(text string) []map[string]any {
 	remaining := text
 
 	for len(remaining) > 0 {
-		// Check for bold **text**
-		if idx := strings.Index(remaining, "**"); idx != -1 {
-			endIdx := strings.Index(remaining[idx+2:], "**")
-			if endIdx != -1 {
-				// Add text before bold
-				if idx > 0 {
-					result = append(result, map[string]any{
-						"type": "text",
-						"text": remaining[:idx],
-					})
-				}
-				// Add bold text
-				boldText := remaining[idx+2 : idx+2+endIdx]
-				result = append(result, map[string]any{
-					"type": "text",
-					"text": boldText,
-					"marks": []map[string]any{
-						{"type": "strong"},
-					},
-				})
-				remaining = remaining[idx+2+endIdx+2:]
-				continue
-			}
+		start, end, inner, mark := findEmphasis(remaining)
+		if start == -1 {
+			result = append(result, map[string]any{
+				"type": "text",
+				"text": remaining,
+			})
+			break
 		}
-
-		// Check for italic *text* (but not **)
-		if idx := strings.Index(remaining, "*"); idx != -1 {
-			// Make sure it's not **
-			if idx+1 < len(remaining) && remaining[idx+1] != '*' {
-				endIdx := strings.Index(remaining[idx+1:], "*")
-				if endIdx != -1 && (idx+1+endIdx+1 >= len(remaining) || remaining[idx+1+endIdx+1] != '*') {
-					// Add text before italic
-					if idx > 0 {
-						result = append(result, map[string]any{
-							"type": "text",
-							"text": remaining[:idx],
-						})
-					}
-					// Add italic text
-					italicText := remaining[idx+1 : idx+1+endIdx]
-					result = append(result, map[string]any{
-						"type": "text",
-						"text": italicText,
-						"marks": []map[string]any{
-							{"type": "em"},
-						},
-					})
-					remaining = remaining[idx+1+endIdx+1:]
-					continue
-				}
-			}
+		if start > 0 {
+			result = append(result, map[string]any{
+				"type": "text",
+				"text": remaining[:start],
+			})
 		}
-
-		// Check for strikethrough ~~text~~
-		if idx := strings.Index(remaining, "~~"); idx != -1 {
-			endIdx := strings.Index(remaining[idx+2:], "~~")
-			if endIdx != -1 {
-				// Add text before strikethrough
-				if idx > 0 {
-					result = append(result, map[string]any{
-						"type": "text",
-						"text": remaining[:idx],
-					})
-				}
-				// Add strikethrough text
-				strikeText := remaining[idx+2 : idx+2+endIdx]
-				result = append(result, map[string]any{
-					"type": "text",
-					"text": strikeText,
-					"marks": []map[string]any{
-						{"type": "strike"},
-					},
-				})
-				remaining = remaining[idx+2+endIdx+2:]
-				continue
-			}
-		}
-
-		// No more formatting, add remaining text
 		result = append(result, map[string]any{
 			"type": "text",
-			"text": remaining,
+			"text": inner,
+			"marks": []map[string]any{
+				{"type": mark},
+			},
 		})
-		break
+		remaining = remaining[end:]
 	}
 
 	return result
+}
+
+// findEmphasis returns the start and end (exclusive) of the first **bold**,
+// *italic* or ~~strikethrough~~ in text, with its inner text and ADF mark
+// type, or -1 values if there is none. As in CommonMark, the inner text may
+// not start or end with a space, so "a * b * c" stays plain text.
+func findEmphasis(text string) (int, int, string, string) {
+	for i := 0; i < len(text); i++ {
+		switch {
+		case strings.HasPrefix(text[i:], "**"):
+			if end, inner, ok := matchDelimited(text, i, "**"); ok {
+				return i, end, inner, "strong"
+			}
+		case strings.HasPrefix(text[i:], "~~"):
+			if end, inner, ok := matchDelimited(text, i, "~~"); ok {
+				return i, end, inner, "strike"
+			}
+		case text[i] == '*':
+			if end, inner, ok := matchDelimited(text, i, "*"); ok && (end >= len(text) || text[end] != '*') {
+				return i, end, inner, "em"
+			}
+		}
+	}
+	return -1, -1, "", ""
+}
+
+// matchDelimited matches delim at start with the next delim after it, and
+// returns the end (exclusive) of the closing delim and the text between them.
+func matchDelimited(text string, start int, delim string) (int, string, bool) {
+	innerStart := start + len(delim)
+	length := strings.Index(text[innerStart:], delim)
+	if length <= 0 {
+		return 0, "", false
+	}
+	inner := text[innerStart : innerStart+length]
+	if strings.TrimSpace(inner[:1]) == "" || strings.TrimSpace(inner[len(inner)-1:]) == "" {
+		return 0, "", false
+	}
+	return innerStart + length + len(delim), inner, true
 }
 
 // isOrderedListItem checks if a line is an ordered list item (e.g., "1. text")
