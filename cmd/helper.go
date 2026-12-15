@@ -625,7 +625,7 @@ func convertMarkdownToADF(markdown string) map[string]any {
 }
 
 // parseInlineMarkdown parses inline markdown formatting (bold, italic, code, links, etc.)
-// Inline code and links are handled in the order they appear, whichever comes
+// Resolved mentions, inline code and links are handled in the order they appear, whichever comes
 // first; the text between them is parsed for bold, italic and strikethrough.
 func parseInlineMarkdown(text string) []map[string]any {
 	if text == "" {
@@ -638,8 +638,13 @@ func parseInlineMarkdown(text string) []map[string]any {
 	for len(remaining) > 0 {
 		codeStart, codeEnd := findCodeSpan(remaining)
 		linkStart, linkEnd, linkText, linkURL := findLink(remaining)
+		mentionStart, mentionEnd, mentionName, mentionID := findMention(remaining)
 
 		switch {
+		case mentionStart != -1 && (codeStart == -1 || mentionStart < codeStart) && (linkStart == -1 || mentionStart < linkStart):
+			result = append(result, parseFormattedText(remaining[:mentionStart])...)
+			result = append(result, newMentionNode(mentionName, mentionID))
+			remaining = remaining[mentionEnd:]
 		case codeStart != -1 && (linkStart == -1 || codeStart < linkStart):
 			result = append(result, parseFormattedText(remaining[:codeStart])...)
 			result = append(result, map[string]any{

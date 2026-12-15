@@ -152,6 +152,22 @@ Normal paragraph after the expand.
 - The closing `:::` is required; if omitted, the body is captured until end of
   input.
 
+#### Mentioning users in descriptions and comments
+
+Write `@[Display Name]` (with brackets) to mention a user; a bare `@Name` stays
+plain text and notifies nobody. Before sending, each name is looked up with the
+user search API and must match exactly one active user's display name (case
+ignored); otherwise the command fails and posts nothing. When a name is
+ambiguous, write the account ID: `@[Display Name](accountid:<id>)`.
+
+```bash
+jira-cli create comment -i <issue-id> -m "@[Jane Doe] please review. cc: @[John Smith]"
+```
+
+Mentions inside inline code and fenced code blocks are left as text.
+`update comment` opens the editor with existing mentions in the
+`@[Name](accountid:<id>)` form, so they survive the edit.
+
 ### 3. Updating Resources
 To update an existing issue or transition its status:
 ```bash

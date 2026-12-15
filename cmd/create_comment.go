@@ -45,9 +45,13 @@ func runCreateComment(_ *cobra.Command, _ []string) error {
 		return fmt.Errorf("comment message cannot be empty")
 	}
 
+	message, err := resolveMentions(message)
+	if err != nil {
+		return err
+	}
 	body := newComment(message)
 	client := newClient()
-	_, _, err := client.IssueCommentsAPI.AddComment(getAuthContext(), createCommentOpts.id).Comment(*body).Execute()
+	_, _, err = client.IssueCommentsAPI.AddComment(getAuthContext(), createCommentOpts.id).Comment(*body).Execute()
 	if err != nil {
 		return wrapAPIError(err)
 	}

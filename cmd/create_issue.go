@@ -104,7 +104,11 @@ func runCreateIssue(_ *cobra.Command, _ []string) error {
 	}
 
 	if strings.TrimSpace(description) != "" {
-		fields["description"] = convertMarkdownToADF(description)
+		adf, err := convertMarkdownToADFWithMentions(description)
+		if err != nil {
+			return err
+		}
+		fields["description"] = adf
 	}
 
 	if createIssueOpts.priority != "" {

@@ -59,7 +59,7 @@ func runUpdateComment(_ *cobra.Command, _ []string) error {
 	}
 
 	// Convert ADF to markdown to preserve formatting
-	existingMarkdown := convertADFToMarkdown(existingComment.Body)
+	existingMarkdown := convertADFToEditableMarkdown(existingComment.Body)
 
 	// Open editor with existing content
 	message, err := getMessageFromEditorWithContent(existingMarkdown)
@@ -71,6 +71,10 @@ func runUpdateComment(_ *cobra.Command, _ []string) error {
 		return fmt.Errorf("comment message cannot be empty")
 	}
 
+	message, err = resolveMentions(message)
+	if err != nil {
+		return err
+	}
 	body := newComment(message)
 	_, _, err = client.IssueCommentsAPI.UpdateComment(
 		ctx,

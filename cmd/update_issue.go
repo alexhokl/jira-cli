@@ -225,7 +225,11 @@ func runUpdateIssue(_ *cobra.Command, _ []string) error {
 		}
 		description := strings.TrimSpace(string(content))
 		if description != "" {
-			fields["description"] = convertMarkdownToADF(description)
+			adf, err := convertMarkdownToADFWithMentions(description)
+			if err != nil {
+				return err
+			}
+			fields["description"] = adf
 		}
 	}
 
@@ -714,7 +718,7 @@ func convertCustomFieldValue(value string, field customFieldInfo, projectKey str
 	switch fieldType {
 	case "textarea":
 		// ADF textarea - convert markdown to Atlassian Document Format
-		return convertMarkdownToADF(value), nil
+		return convertMarkdownToADFWithMentions(value)
 
 	case "gh-sprint":
 		// Sprint field - requires sprint ID(s)
