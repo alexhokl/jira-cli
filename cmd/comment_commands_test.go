@@ -530,7 +530,7 @@ func TestRunListComments(t *testing.T) {
 			"---",
 			"| H |",
 			"| C |",
-			"> **WARNING**",
+			":::warning\ncareful\n:::",
 			"**More**",
 			"  hidden",
 			"fallback",

@@ -586,24 +586,36 @@ func convertMarkdownToADF(markdown string) map[string]any {
 		// Check for expand block
 		if strings.HasPrefix(line, ":::expand") {
 			title := strings.TrimSpace(strings.TrimPrefix(line, ":::expand"))
-			var bodyLines []string
-			i++
-			for i < len(lines) && lines[i] != ":::" {
-				bodyLines = append(bodyLines, lines[i])
-				i++
-			}
-			if i < len(lines) {
-				i++ // skip closing :::
-			}
-
-			innerDoc := convertMarkdownToADF(strings.Join(bodyLines, "\n"))
 			var innerContent []map[string]any
-			if c, ok := innerDoc["content"].([]map[string]any); ok {
-				innerContent = c
-			}
+			innerContent, i = collectFencedBlock(lines, i)
 			content = append(content, map[string]any{
 				"type":    "expand",
 				"attrs":   map[string]any{"title": title},
+				"content": innerContent,
+			})
+			continue
+		}
+
+		// Check for panel block (:::info, :::note, :::warning, :::success, :::error)
+		if panelType, title, ok := parsePanelOpening(line); ok {
+			var innerContent []map[string]any
+			innerContent, i = collectFencedBlock(lines, i)
+			if title != "" {
+				titleParagraph := map[string]any{
+					"type": "paragraph",
+					"content": []map[string]any{
+						{
+							"type":  "text",
+							"text":  title,
+							"marks": []map[string]any{{"type": "strong"}},
+						},
+					},
+				}
+				innerContent = append([]map[string]any{titleParagraph}, innerContent...)
+			}
+			content = append(content, map[string]any{
+				"type":    "panel",
+				"attrs":   map[string]any{"panelType": panelType},
 				"content": innerContent,
 			})
 			continue
@@ -622,6 +634,46 @@ func convertMarkdownToADF(markdown string) map[string]any {
 		"version": 1,
 		"content": content,
 	}
+}
+
+// panelTypes lists the ADF panel types that can be written as a :::<type> block.
+var panelTypes = []string{"info", "note", "warning", "success", "error"}
+
+// parsePanelOpening reports whether line opens a panel block (":::info Title"),
+// returning the panel type and the optional title.
+func parsePanelOpening(line string) (panelType string, title string, ok bool) {
+	if !strings.HasPrefix(line, ":::") {
+		return "", "", false
+	}
+	rest := strings.TrimPrefix(line, ":::")
+	for _, pt := range panelTypes {
+		if rest == pt {
+			return pt, "", true
+		}
+		if strings.HasPrefix(rest, pt+" ") {
+			return pt, strings.TrimSpace(strings.TrimPrefix(rest, pt)), true
+		}
+	}
+	return "", "", false
+}
+
+// collectFencedBlock converts the lines after the opening line at index start up to
+// the closing ":::" (or the end of input) into ADF block nodes, and returns them
+// with the index of the line after the block.
+func collectFencedBlock(lines []string, start int) ([]map[string]any, int) {
+	var bodyLines []string
+	i := start + 1
+	for i < len(lines) && lines[i] != ":::" {
+		bodyLines = append(bodyLines, lines[i])
+		i++
+	}
+	if i < len(lines) {
+		i++ // skip closing :::
+	}
+
+	innerDoc := convertMarkdownToADF(strings.Join(bodyLines, "\n"))
+	innerContent, _ := innerDoc["content"].([]map[string]any)
+	return innerContent, i
 }
 
 // parseInlineMarkdown parses inline markdown formatting (bold, italic, code, links, etc.)

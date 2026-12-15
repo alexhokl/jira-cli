@@ -153,7 +153,7 @@ func TestRunGetIssue(t *testing.T) {
 			"> quote",
 			"---",
 			"| Col |\n| --- |",
-			"> **INFO**\n> note",
+			":::info\nnote\n:::",
 			"# H1",
 			"unknown",
 			"Assignee: Ann",

@@ -334,13 +334,19 @@ func convertBlockWithImages(block any, result *strings.Builder, depth int, attMa
 				panelType = pt
 			}
 		}
-		fmt.Fprintf(result, "> **%s**\n", strings.ToUpper(panelType))
+		// Written as the :::<type> block that convertMarkdownToADF reads, so
+		// that editing the markdown keeps the panel.
+		fmt.Fprintf(result, ":::%s\n", panelType)
 		if content, ok := blockMap["content"].([]any); ok {
+			var inner strings.Builder
 			for _, item := range content {
-				result.WriteString("> ")
-				convertBlockWithImages(item, result, depth, attMaps)
+				convertBlockWithImages(item, &inner, depth, attMaps)
+			}
+			if s := strings.TrimRight(inner.String(), "\n"); s != "" {
+				result.WriteString(s + "\n")
 			}
 		}
+		result.WriteString(":::\n")
 
 	case "expand", "nestedExpand":
 		attrs, _ := blockMap["attrs"].(map[string]any)

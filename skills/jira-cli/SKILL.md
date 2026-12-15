@@ -152,6 +152,26 @@ Normal paragraph after the expand.
 - The closing `:::` is required; if omitted, the body is captured until end of
   input.
 
+#### Using info panels in descriptions and comments
+
+To include a coloured panel (info box), use `:::<type>` / `:::`, where `<type>`
+is `info`, `note`, `warning`, `success` or `error`:
+
+```markdown
+:::info TLDR
+The short version, so readers need not read the rest.
+:::
+
+Details follow here.
+```
+
+- Text after the type on the opening line (e.g. `TLDR`) becomes a bold first
+  line inside the panel; it may be omitted.
+- Paragraphs, headings, lists, code blocks and inline formatting work inside
+  the body; Jira does not allow tables or expands inside a panel.
+- `get issue`, `list comments` and the `update comment` editor show panels in
+  the same `:::<type>` syntax, so editing keeps them.
+
 #### Mentioning users in descriptions and comments
 
 Write `@[Display Name]` (with brackets) to mention a user; a bare `@Name` stays

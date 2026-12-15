@@ -631,13 +631,19 @@ func convertBlockToMarkdown(block any, result *strings.Builder, depth int) {
 				panelType = pt
 			}
 		}
-		fmt.Fprintf(result, "> **%s**\n", strings.ToUpper(panelType))
+		// Written as the :::<type> block that convertMarkdownToADF reads, so
+		// that editing the markdown keeps the panel.
+		fmt.Fprintf(result, ":::%s\n", panelType)
 		if content, ok := blockMap["content"].([]any); ok {
+			var inner strings.Builder
 			for _, item := range content {
-				result.WriteString("> ")
-				convertBlockToMarkdown(item, result, depth)
+				convertBlockToMarkdown(item, &inner, depth)
+			}
+			if s := strings.TrimRight(inner.String(), "\n"); s != "" {
+				result.WriteString(s + "\n")
 			}
 		}
+		result.WriteString(":::\n")
 
 	case "expand", "nestedExpand":
 		attrs, _ := blockMap["attrs"].(map[string]any)
