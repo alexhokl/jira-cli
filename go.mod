@@ -3,7 +3,7 @@ module github.com/alexhokl/jira-cli
 go 1.27.5
 
 require (
-	github.com/alexhokl/helper v0.0.103
+	github.com/alexhokl/helper v0.0.104
 	github.com/alexhokl/jira-cli/swagger v0.0.0-00010101000000-000000000000
 	github.com/alexhokl/jira-cli/swagger_software v0.0.0-00010101000000-000000000000
 	github.com/fatih/color v1.18.0
